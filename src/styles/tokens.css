@@ -1,0 +1,112 @@
+/* ==========================================================================
+   Design Tokens — 机厅亚克力排卡轨道板 (Acrylic Card Rail)
+   Operate-mode rhythm game queue console + neutral matte-charcoal TV board
+   ========================================================================== */
+
+:root {
+  /* Surfaces (Frosted Pearl Acrylic Board) */
+  --bg-canvas: #eef2f7;
+  --bg-rail-track: #dde4ee;
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #f5f7fb;
+  --bg-topbar: rgba(255, 255, 255, 0.94);
+
+  /* Ink Hierarchy (WCAG AA >= 4.5:1 on white & pearl surfaces) */
+  --ink-primary: #121826;
+  --ink-secondary: #414e65;
+  --ink-muted: #5a6880;
+  --ink-inverse: #ffffff;
+
+  /* Structural Hairlines (Single-source Elevation at Rest) */
+  --line-subtle: rgba(18, 24, 38, 0.08);
+  --line-default: rgba(18, 24, 38, 0.14);
+  --line-strong: rgba(18, 24, 38, 0.24);
+
+  /* Primary & Semantic Roles (All >= 4.5:1 WCAG AA) */
+  --accent-primary: #0b67c2;
+  --accent-primary-hover: #0954a0;
+  --accent-primary-soft: #e6f1fc;
+
+  --status-live: #0a744d;
+  --status-live-bg: #e4f6ee;
+  --status-live-dot: #109e68;
+
+  --status-idle: #475569;
+  --status-idle-bg: #ebf0f6;
+
+  --status-duo: #ad1843;
+  --status-duo-bg: #fcebf0;
+
+  --status-solo: #334155;
+  --status-solo-bg: #eaeff6;
+
+  --status-seeking: #096b68;
+  --status-seeking-bg: #e2f6f4;
+  --status-seeking-border: #9ad8d3;
+
+  --status-note: #5e3a00;
+  --status-note-bg: #fff7dc;
+  --status-note-border: #e5cb7c;
+
+  --status-warn: #b03216;
+  --status-warn-bg: #fff0eb;
+
+  --status-danger: #bd1f38;
+  --status-danger-bg: #fdecef;
+
+  /* Per-Game Accent Palette (All >= 5.6:1 with white and on white) */
+  --game-maimai: #0b67c2;
+  --game-chunithm: #965900;
+  --game-ongeki: #c41e4c;
+  --game-sdvx: #5632d6;
+
+  /* Self-Hosted Harmonized Display, UI & Tabular Fonts */
+  --font-display: 'Chakra Petch', 'Noto Sans SC', sans-serif;
+  --font-ui: 'Lexend', 'Noto Sans SC', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Fixed Operate-Mode Type Scale */
+  --text-xs: 0.75rem;     /* 12px */
+  --text-sm: 0.875rem;    /* 14px */
+  --text-base: 0.9375rem; /* 15px */
+  --text-md: 1.0625rem;   /* 17px */
+  --text-lg: 1.25rem;     /* 20px */
+  --text-xl: 1.5rem;      /* 24px */
+  --text-2xl: 1.875rem;   /* 30px */
+
+  /* Spacing Rhythm (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Radii (Cards 12-16px, Pills small controls only) */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* Elevation (Border OR Shadow — never stacked simultaneously) */
+  --shadow-lift: 0 12px 26px -10px rgba(15, 25, 45, 0.2);
+  --shadow-overlay: 0 22px 48px -12px rgba(12, 18, 30, 0.32);
+
+  /* Motion (Exponential Ease-Out, Fast Operate Feedback) */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
+
+  /* True Neutral Matte Charcoal TV Display Theme (Zero Blue-Slate Prior) */
+  --tv-bg: #121213;
+  --tv-surface: #1b1b1d;
+  --tv-band: #232326;
+  --tv-ink: #f5f5f4;
+  --tv-ink-secondary: #b4b4ba;
+  --tv-ink-muted: #9c9ca4;
+  --tv-line: rgba(255, 255, 255, 0.12);
+  --tv-line-subtle: rgba(255, 255, 255, 0.07);
+  --tv-callout-bg: #f3c424;
+  --tv-callout-ink: #121213;
+}

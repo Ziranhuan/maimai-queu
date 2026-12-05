@@ -1,0 +1,866 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T06:12:27.168Z",
+  "title": "Design System: 音游机房排卡板 (Acrylic Card Rail)",
+  "extensions": {
+    "colorMeta": {
+      "maimai-blue": {
+        "role": "primary",
+        "displayName": "Maimai Cabinet Blue",
+        "canonical": "oklch(51.8% 0.162 254.4)",
+        "tonalRamp": [
+          "oklch(18% 0.089 254.4)",
+          "oklch(29% 0.126 254.4)",
+          "oklch(40% 0.152 254.4)",
+          "oklch(52% 0.162 254.4)",
+          "oklch(64% 0.149 254.4)",
+          "oklch(76% 0.117 254.4)",
+          "oklch(86% 0.073 254.4)",
+          "oklch(95% 0.036 254.4)"
+        ]
+      },
+      "maimai-blue-hover": {
+        "role": "primary",
+        "displayName": "Maimai Blue Hover",
+        "canonical": "oklch(45% 0.14 254.6)",
+        "tonalRamp": [
+          "oklch(18% 0.077 254.6)",
+          "oklch(29% 0.109 254.6)",
+          "oklch(40% 0.132 254.6)",
+          "oklch(52% 0.14 254.6)",
+          "oklch(64% 0.129 254.6)",
+          "oklch(76% 0.101 254.6)",
+          "oklch(86% 0.063 254.6)",
+          "oklch(95% 0.031 254.6)"
+        ]
+      },
+      "maimai-blue-soft": {
+        "role": "primary",
+        "displayName": "Maimai Blue Soft",
+        "canonical": "oklch(95.3% 0.019 248)",
+        "tonalRamp": [
+          "oklch(18% 0.01 248)",
+          "oklch(29% 0.015 248)",
+          "oklch(40% 0.018 248)",
+          "oklch(52% 0.019 248)",
+          "oklch(64% 0.017 248)",
+          "oklch(76% 0.014 248)",
+          "oklch(86% 0.009 248)",
+          "oklch(95% 0.004 248)"
+        ]
+      },
+      "chunithm-amber": {
+        "role": "secondary",
+        "displayName": "CHUNITHM Amber",
+        "canonical": "oklch(52.2% 0.117 65.5)",
+        "tonalRamp": [
+          "oklch(18% 0.064 65.5)",
+          "oklch(29% 0.091 65.5)",
+          "oklch(40% 0.11 65.5)",
+          "oklch(52% 0.117 65.5)",
+          "oklch(64% 0.108 65.5)",
+          "oklch(76% 0.084 65.5)",
+          "oklch(86% 0.053 65.5)",
+          "oklch(95% 0.026 65.5)"
+        ]
+      },
+      "ongeki-crimson": {
+        "role": "secondary",
+        "displayName": "O.N.G.E.K.I. Crimson",
+        "canonical": "oklch(53.4% 0.197 12.7)",
+        "tonalRamp": [
+          "oklch(18% 0.108 12.7)",
+          "oklch(29% 0.154 12.7)",
+          "oklch(40% 0.185 12.7)",
+          "oklch(52% 0.197 12.7)",
+          "oklch(64% 0.181 12.7)",
+          "oklch(76% 0.142 12.7)",
+          "oklch(86% 0.089 12.7)",
+          "oklch(95% 0.043 12.7)"
+        ]
+      },
+      "sdvx-violet": {
+        "role": "secondary",
+        "displayName": "SOUND VOLTEX Violet",
+        "canonical": "oklch(47.6% 0.231 283.3)",
+        "tonalRamp": [
+          "oklch(18% 0.127 283.3)",
+          "oklch(29% 0.18 283.3)",
+          "oklch(40% 0.217 283.3)",
+          "oklch(52% 0.231 283.3)",
+          "oklch(64% 0.213 283.3)",
+          "oklch(76% 0.166 283.3)",
+          "oklch(86% 0.104 283.3)",
+          "oklch(95% 0.051 283.3)"
+        ]
+      },
+      "tv-callout-gold": {
+        "role": "secondary",
+        "displayName": "TV Callout Gold",
+        "canonical": "oklch(83.8% 0.164 90.3)",
+        "tonalRamp": [
+          "oklch(18% 0.09 90.3)",
+          "oklch(29% 0.128 90.3)",
+          "oklch(40% 0.154 90.3)",
+          "oklch(52% 0.164 90.3)",
+          "oklch(64% 0.151 90.3)",
+          "oklch(76% 0.118 90.3)",
+          "oklch(86% 0.074 90.3)",
+          "oklch(95% 0.036 90.3)"
+        ]
+      },
+      "live-emerald": {
+        "role": "tertiary",
+        "displayName": "Live Emerald",
+        "canonical": "oklch(49.5% 0.108 160.8)",
+        "tonalRamp": [
+          "oklch(18% 0.059 160.8)",
+          "oklch(29% 0.084 160.8)",
+          "oklch(40% 0.102 160.8)",
+          "oklch(52% 0.108 160.8)",
+          "oklch(64% 0.099 160.8)",
+          "oklch(76% 0.078 160.8)",
+          "oklch(86% 0.049 160.8)",
+          "oklch(95% 0.024 160.8)"
+        ]
+      },
+      "live-emerald-soft": {
+        "role": "tertiary",
+        "displayName": "Live Emerald Soft",
+        "canonical": "oklch(95.8% 0.022 167.5)",
+        "tonalRamp": [
+          "oklch(18% 0.012 167.5)",
+          "oklch(29% 0.017 167.5)",
+          "oklch(40% 0.021 167.5)",
+          "oklch(52% 0.022 167.5)",
+          "oklch(64% 0.02 167.5)",
+          "oklch(76% 0.016 167.5)",
+          "oklch(86% 0.01 167.5)",
+          "oklch(95% 0.005 167.5)"
+        ]
+      },
+      "live-pulse": {
+        "role": "tertiary",
+        "displayName": "Live Pulse",
+        "canonical": "oklch(61.8% 0.137 159.8)",
+        "tonalRamp": [
+          "oklch(18% 0.075 159.8)",
+          "oklch(29% 0.107 159.8)",
+          "oklch(40% 0.129 159.8)",
+          "oklch(52% 0.137 159.8)",
+          "oklch(64% 0.126 159.8)",
+          "oklch(76% 0.099 159.8)",
+          "oklch(86% 0.062 159.8)",
+          "oklch(95% 0.03 159.8)"
+        ]
+      },
+      "idle-slate": {
+        "role": "tertiary",
+        "displayName": "Idle Slate",
+        "canonical": "oklch(44.6% 0.037 257.3)",
+        "tonalRamp": [
+          "oklch(18% 0.02 257.3)",
+          "oklch(29% 0.029 257.3)",
+          "oklch(40% 0.035 257.3)",
+          "oklch(52% 0.037 257.3)",
+          "oklch(64% 0.034 257.3)",
+          "oklch(76% 0.027 257.3)",
+          "oklch(86% 0.017 257.3)",
+          "oklch(95% 0.008 257.3)"
+        ]
+      },
+      "idle-slate-soft": {
+        "role": "tertiary",
+        "displayName": "Idle Slate Soft",
+        "canonical": "oklch(95.3% 0.01 252.8)",
+        "tonalRamp": [
+          "oklch(18% 0.006 252.8)",
+          "oklch(29% 0.008 252.8)",
+          "oklch(40% 0.009 252.8)",
+          "oklch(52% 0.01 252.8)",
+          "oklch(64% 0.009 252.8)",
+          "oklch(76% 0.007 252.8)",
+          "oklch(86% 0.005 252.8)",
+          "oklch(95% 0.002 252.8)"
+        ]
+      },
+      "duo-rose": {
+        "role": "tertiary",
+        "displayName": "Duo Rose",
+        "canonical": "oklch(48.6% 0.181 12.2)",
+        "tonalRamp": [
+          "oklch(18% 0.1 12.2)",
+          "oklch(29% 0.141 12.2)",
+          "oklch(40% 0.17 12.2)",
+          "oklch(52% 0.181 12.2)",
+          "oklch(64% 0.167 12.2)",
+          "oklch(76% 0.13 12.2)",
+          "oklch(86% 0.081 12.2)",
+          "oklch(95% 0.04 12.2)"
+        ]
+      },
+      "duo-rose-soft": {
+        "role": "tertiary",
+        "displayName": "Duo Rose Soft",
+        "canonical": "oklch(95.5% 0.02 357.6)",
+        "tonalRamp": [
+          "oklch(18% 0.011 357.6)",
+          "oklch(29% 0.016 357.6)",
+          "oklch(40% 0.019 357.6)",
+          "oklch(52% 0.02 357.6)",
+          "oklch(64% 0.018 357.6)",
+          "oklch(76% 0.014 357.6)",
+          "oklch(86% 0.009 357.6)",
+          "oklch(95% 0.004 357.6)"
+        ]
+      },
+      "solo-slate": {
+        "role": "tertiary",
+        "displayName": "Solo Cool Slate",
+        "canonical": "oklch(37.2% 0.039 257.3)",
+        "tonalRamp": [
+          "oklch(18% 0.021 257.3)",
+          "oklch(29% 0.03 257.3)",
+          "oklch(40% 0.037 257.3)",
+          "oklch(52% 0.039 257.3)",
+          "oklch(64% 0.036 257.3)",
+          "oklch(76% 0.028 257.3)",
+          "oklch(86% 0.018 257.3)",
+          "oklch(95% 0.009 257.3)"
+        ]
+      },
+      "solo-slate-soft": {
+        "role": "tertiary",
+        "displayName": "Solo Cool Slate Soft",
+        "canonical": "oklch(95% 0.011 256.7)",
+        "tonalRamp": [
+          "oklch(18% 0.006 256.7)",
+          "oklch(29% 0.009 256.7)",
+          "oklch(40% 0.01 256.7)",
+          "oklch(52% 0.011 256.7)",
+          "oklch(64% 0.01 256.7)",
+          "oklch(76% 0.008 256.7)",
+          "oklch(86% 0.005 256.7)",
+          "oklch(95% 0.002 256.7)"
+        ]
+      },
+      "memo-ochre": {
+        "role": "tertiary",
+        "displayName": "Memo Ochre",
+        "canonical": "oklch(38.2% 0.082 70.8)",
+        "tonalRamp": [
+          "oklch(18% 0.045 70.8)",
+          "oklch(29% 0.064 70.8)",
+          "oklch(40% 0.077 70.8)",
+          "oklch(52% 0.082 70.8)",
+          "oklch(64% 0.075 70.8)",
+          "oklch(76% 0.059 70.8)",
+          "oklch(86% 0.037 70.8)",
+          "oklch(95% 0.018 70.8)"
+        ]
+      },
+      "memo-cream": {
+        "role": "tertiary",
+        "displayName": "Memo Cream",
+        "canonical": "oklch(97.5% 0.036 93.3)",
+        "tonalRamp": [
+          "oklch(18% 0.02 93.3)",
+          "oklch(29% 0.028 93.3)",
+          "oklch(40% 0.034 93.3)",
+          "oklch(52% 0.036 93.3)",
+          "oklch(64% 0.033 93.3)",
+          "oklch(76% 0.026 93.3)",
+          "oklch(86% 0.016 93.3)",
+          "oklch(95% 0.008 93.3)"
+        ]
+      },
+      "memo-border": {
+        "role": "tertiary",
+        "displayName": "Memo Border",
+        "canonical": "oklch(84.7% 0.103 91.8)",
+        "tonalRamp": [
+          "oklch(18% 0.057 91.8)",
+          "oklch(29% 0.08 91.8)",
+          "oklch(40% 0.097 91.8)",
+          "oklch(52% 0.103 91.8)",
+          "oklch(64% 0.095 91.8)",
+          "oklch(76% 0.074 91.8)",
+          "oklch(86% 0.046 91.8)",
+          "oklch(95% 0.023 91.8)"
+        ]
+      },
+      "defer-rust": {
+        "role": "tertiary",
+        "displayName": "Deferral Rust",
+        "canonical": "oklch(50.6% 0.167 33.7)",
+        "tonalRamp": [
+          "oklch(18% 0.092 33.7)",
+          "oklch(29% 0.13 33.7)",
+          "oklch(40% 0.157 33.7)",
+          "oklch(52% 0.167 33.7)",
+          "oklch(64% 0.154 33.7)",
+          "oklch(76% 0.12 33.7)",
+          "oklch(86% 0.075 33.7)",
+          "oklch(95% 0.037 33.7)"
+        ]
+      },
+      "defer-rust-soft": {
+        "role": "tertiary",
+        "displayName": "Deferral Rust Soft",
+        "canonical": "oklch(96.6% 0.018 39.4)",
+        "tonalRamp": [
+          "oklch(18% 0.01 39.4)",
+          "oklch(29% 0.014 39.4)",
+          "oklch(40% 0.017 39.4)",
+          "oklch(52% 0.018 39.4)",
+          "oklch(64% 0.017 39.4)",
+          "oklch(76% 0.013 39.4)",
+          "oklch(86% 0.008 39.4)",
+          "oklch(95% 0.004 39.4)"
+        ]
+      },
+      "danger-crimson": {
+        "role": "tertiary",
+        "displayName": "Danger Crimson",
+        "canonical": "oklch(51.8% 0.19 19.7)",
+        "tonalRamp": [
+          "oklch(18% 0.105 19.7)",
+          "oklch(29% 0.148 19.7)",
+          "oklch(40% 0.179 19.7)",
+          "oklch(52% 0.19 19.7)",
+          "oklch(64% 0.175 19.7)",
+          "oklch(76% 0.137 19.7)",
+          "oklch(86% 0.086 19.7)",
+          "oklch(95% 0.042 19.7)"
+        ]
+      },
+      "danger-crimson-soft": {
+        "role": "tertiary",
+        "displayName": "Danger Crimson Soft",
+        "canonical": "oklch(95.7% 0.019 5.3)",
+        "tonalRamp": [
+          "oklch(18% 0.01 5.3)",
+          "oklch(29% 0.015 5.3)",
+          "oklch(40% 0.018 5.3)",
+          "oklch(52% 0.019 5.3)",
+          "oklch(64% 0.017 5.3)",
+          "oklch(76% 0.014 5.3)",
+          "oklch(86% 0.009 5.3)",
+          "oklch(95% 0.004 5.3)"
+        ]
+      },
+      "pearl-acrylic": {
+        "role": "neutral",
+        "displayName": "Pearl Acrylic",
+        "canonical": "oklch(96% 0.008 253.9)",
+        "tonalRamp": [
+          "oklch(18% 0.004 253.9)",
+          "oklch(29% 0.006 253.9)",
+          "oklch(40% 0.008 253.9)",
+          "oklch(52% 0.008 253.9)",
+          "oklch(64% 0.007 253.9)",
+          "oklch(76% 0.006 253.9)",
+          "oklch(86% 0.004 253.9)",
+          "oklch(95% 0.002 253.9)"
+        ]
+      },
+      "frosted-channel": {
+        "role": "neutral",
+        "displayName": "Frosted Channel",
+        "canonical": "oklch(91.6% 0.016 257.2)",
+        "tonalRamp": [
+          "oklch(18% 0.009 257.2)",
+          "oklch(29% 0.012 257.2)",
+          "oklch(40% 0.015 257.2)",
+          "oklch(52% 0.016 257.2)",
+          "oklch(64% 0.015 257.2)",
+          "oklch(76% 0.012 257.2)",
+          "oklch(86% 0.007 257.2)",
+          "oklch(95% 0.004 257.2)"
+        ]
+      },
+      "pvc-white": {
+        "role": "neutral",
+        "displayName": "PVC White",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "oklch(18% 0 0)",
+          "oklch(29% 0 0)",
+          "oklch(40% 0 0)",
+          "oklch(52% 0 0)",
+          "oklch(64% 0 0)",
+          "oklch(76% 0 0)",
+          "oklch(86% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "acrylic-veil": {
+        "role": "neutral",
+        "displayName": "Acrylic Veil",
+        "canonical": "oklch(97.6% 0.006 264.5)",
+        "tonalRamp": [
+          "oklch(18% 0.003 264.5)",
+          "oklch(29% 0.005 264.5)",
+          "oklch(40% 0.006 264.5)",
+          "oklch(52% 0.006 264.5)",
+          "oklch(64% 0.006 264.5)",
+          "oklch(76% 0.004 264.5)",
+          "oklch(86% 0.003 264.5)",
+          "oklch(95% 0.001 264.5)"
+        ]
+      },
+      "topbar-frost": {
+        "role": "neutral",
+        "displayName": "Topbar Frost",
+        "canonical": "oklch(100% 0 0 / 0.94)",
+        "tonalRamp": [
+          "oklch(18% 0 0)",
+          "oklch(29% 0 0)",
+          "oklch(40% 0 0)",
+          "oklch(52% 0 0)",
+          "oklch(64% 0 0)",
+          "oklch(76% 0 0)",
+          "oklch(86% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "cabinet-ink": {
+        "role": "neutral",
+        "displayName": "Cabinet Ink",
+        "canonical": "oklch(21% 0.029 266.1)",
+        "tonalRamp": [
+          "oklch(18% 0.016 266.1)",
+          "oklch(29% 0.023 266.1)",
+          "oklch(40% 0.027 266.1)",
+          "oklch(52% 0.029 266.1)",
+          "oklch(64% 0.027 266.1)",
+          "oklch(76% 0.021 266.1)",
+          "oklch(86% 0.013 266.1)",
+          "oklch(95% 0.006 266.1)"
+        ]
+      },
+      "slate-ink": {
+        "role": "neutral",
+        "displayName": "Slate Ink",
+        "canonical": "oklch(42.2% 0.042 261.7)",
+        "tonalRamp": [
+          "oklch(18% 0.023 261.7)",
+          "oklch(29% 0.033 261.7)",
+          "oklch(40% 0.039 261.7)",
+          "oklch(52% 0.042 261.7)",
+          "oklch(64% 0.039 261.7)",
+          "oklch(76% 0.03 261.7)",
+          "oklch(86% 0.019 261.7)",
+          "oklch(95% 0.009 261.7)"
+        ]
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "oklch(51.5% 0.042 261.2)",
+        "tonalRamp": [
+          "oklch(18% 0.023 261.2)",
+          "oklch(29% 0.033 261.2)",
+          "oklch(40% 0.039 261.2)",
+          "oklch(52% 0.042 261.2)",
+          "oklch(64% 0.039 261.2)",
+          "oklch(76% 0.03 261.2)",
+          "oklch(86% 0.019 261.2)",
+          "oklch(95% 0.009 261.2)"
+        ]
+      },
+      "hairline-subtle": {
+        "role": "neutral",
+        "displayName": "Hairline Subtle",
+        "canonical": "oklch(21% 0.029 266.1 / 0.08)",
+        "tonalRamp": [
+          "oklch(18% 0.016 266.1)",
+          "oklch(29% 0.023 266.1)",
+          "oklch(40% 0.027 266.1)",
+          "oklch(52% 0.029 266.1)",
+          "oklch(64% 0.027 266.1)",
+          "oklch(76% 0.021 266.1)",
+          "oklch(86% 0.013 266.1)",
+          "oklch(95% 0.006 266.1)"
+        ]
+      },
+      "hairline-default": {
+        "role": "neutral",
+        "displayName": "Hairline Default",
+        "canonical": "oklch(21% 0.029 266.1 / 0.14)",
+        "tonalRamp": [
+          "oklch(18% 0.016 266.1)",
+          "oklch(29% 0.023 266.1)",
+          "oklch(40% 0.027 266.1)",
+          "oklch(52% 0.029 266.1)",
+          "oklch(64% 0.027 266.1)",
+          "oklch(76% 0.021 266.1)",
+          "oklch(86% 0.013 266.1)",
+          "oklch(95% 0.006 266.1)"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "oklch(21% 0.029 266.1 / 0.24)",
+        "tonalRamp": [
+          "oklch(18% 0.016 266.1)",
+          "oklch(29% 0.023 266.1)",
+          "oklch(40% 0.027 266.1)",
+          "oklch(52% 0.029 266.1)",
+          "oklch(64% 0.027 266.1)",
+          "oklch(76% 0.021 266.1)",
+          "oklch(86% 0.013 266.1)",
+          "oklch(95% 0.006 266.1)"
+        ]
+      },
+      "tv-charcoal": {
+        "role": "neutral",
+        "displayName": "TV Matte Charcoal",
+        "canonical": "oklch(18.3% 0.002 286.2)",
+        "tonalRamp": [
+          "oklch(18% 0.001 286.2)",
+          "oklch(29% 0.002 286.2)",
+          "oklch(40% 0.002 286.2)",
+          "oklch(52% 0.002 286.2)",
+          "oklch(64% 0.002 286.2)",
+          "oklch(76% 0.001 286.2)",
+          "oklch(86% 0.001 286.2)",
+          "oklch(95% 0 286.2)"
+        ]
+      },
+      "tv-panel": {
+        "role": "neutral",
+        "displayName": "TV Panel Surface",
+        "canonical": "oklch(22.3% 0.004 286.1)",
+        "tonalRamp": [
+          "oklch(18% 0.002 286.1)",
+          "oklch(29% 0.003 286.1)",
+          "oklch(40% 0.004 286.1)",
+          "oklch(52% 0.004 286.1)",
+          "oklch(64% 0.004 286.1)",
+          "oklch(76% 0.003 286.1)",
+          "oklch(86% 0.002 286.1)",
+          "oklch(95% 0.001 286.1)"
+        ]
+      },
+      "tv-band": {
+        "role": "neutral",
+        "displayName": "TV Header Band",
+        "canonical": "oklch(25.7% 0.006 286)",
+        "tonalRamp": [
+          "oklch(18% 0.003 286)",
+          "oklch(29% 0.005 286)",
+          "oklch(40% 0.006 286)",
+          "oklch(52% 0.006 286)",
+          "oklch(64% 0.006 286)",
+          "oklch(76% 0.004 286)",
+          "oklch(86% 0.003 286)",
+          "oklch(95% 0.001 286)"
+        ]
+      },
+      "tv-ink": {
+        "role": "neutral",
+        "displayName": "TV Primary Ink",
+        "canonical": "oklch(97% 0.001 0)",
+        "tonalRamp": [
+          "oklch(18% 0.001 0)",
+          "oklch(29% 0.001 0)",
+          "oklch(40% 0.001 0)",
+          "oklch(52% 0.001 0)",
+          "oklch(64% 0.001 0)",
+          "oklch(76% 0.001 0)",
+          "oklch(86% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "tv-ink-secondary": {
+        "role": "neutral",
+        "displayName": "TV Secondary Ink",
+        "canonical": "oklch(77.2% 0.008 286.2)",
+        "tonalRamp": [
+          "oklch(18% 0.004 286.2)",
+          "oklch(29% 0.006 286.2)",
+          "oklch(40% 0.008 286.2)",
+          "oklch(52% 0.008 286.2)",
+          "oklch(64% 0.007 286.2)",
+          "oklch(76% 0.006 286.2)",
+          "oklch(86% 0.004 286.2)",
+          "oklch(95% 0.002 286.2)"
+        ]
+      },
+      "tv-ink-muted": {
+        "role": "neutral",
+        "displayName": "TV Muted Ink",
+        "canonical": "oklch(69.5% 0.012 286.1)",
+        "tonalRamp": [
+          "oklch(18% 0.007 286.1)",
+          "oklch(29% 0.009 286.1)",
+          "oklch(40% 0.011 286.1)",
+          "oklch(52% 0.012 286.1)",
+          "oklch(64% 0.011 286.1)",
+          "oklch(76% 0.009 286.1)",
+          "oklch(86% 0.005 286.1)",
+          "oklch(95% 0.003 286.1)"
+        ]
+      },
+      "tv-line": {
+        "role": "neutral",
+        "displayName": "TV Structural Line",
+        "canonical": "oklch(100% 0 0 / 0.12)",
+        "tonalRamp": [
+          "oklch(18% 0 0)",
+          "oklch(29% 0 0)",
+          "oklch(40% 0 0)",
+          "oklch(52% 0 0)",
+          "oklch(64% 0 0)",
+          "oklch(76% 0 0)",
+          "oklch(86% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "tv-line-subtle": {
+        "role": "neutral",
+        "displayName": "TV Subtle Line",
+        "canonical": "oklch(100% 0 0 / 0.07)",
+        "tonalRamp": [
+          "oklch(18% 0 0)",
+          "oklch(29% 0 0)",
+          "oklch(40% 0 0)",
+          "oklch(52% 0 0)",
+          "oklch(64% 0 0)",
+          "oklch(76% 0 0)",
+          "oklch(86% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display-tv": {
+        "displayName": "TV Display",
+        "purpose": "5-meter big-screen active player names inside matte-charcoal cabinet cells (2.5rem multi-bay, 2.2rem single-bay)."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Dominant active player names staged inside operate-mode cabinet dock bays (2rem desktop, 1.65rem mobile)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Selected game console section headings and high-visibility TV callout banner copy."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Station bar room title, queue rail title, enqueue panel banner, and settings panel headings."
+      },
+      "card-title": {
+        "displayName": "Card Title",
+        "purpose": "Waiting player nicknames on single-layer PVC queue cards and TV queue rows."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default UI prose, helper guidance, navigation controls, buttons, and text fields."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, status chips, pinned solo-remark memo ribbons, wait times, and compact action labels."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Tabular numeric indices (#01 stubs), queue count badges, elapsed cabinet timers, TV wall clock, and SQL preview."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-lift",
+        "value": "0 12px 26px -10px rgba(15, 25, 45, 0.2)",
+        "purpose": "Borderless hover elevation on PVC queue cards lifting 1px out of the frosted rail channel."
+      },
+      {
+        "name": "shadow-overlay",
+        "value": "0 22px 48px -12px rgba(12, 18, 30, 0.32)",
+        "purpose": "Borderless overlay elevation on modal dialogs (QrShareDialog, AdminUnlockDialog) and toast notifications."
+      },
+      {
+        "name": "focus-ring-primary",
+        "value": "0 0 0 3px rgba(11, 103, 194, 0.14)",
+        "purpose": "Focused text input, select, and textarea outer halo paired with #0b67c2 border shift."
+      },
+      {
+        "name": "focus-ring-danger",
+        "value": "0 0 0 3px rgba(189, 31, 56, 0.12)",
+        "purpose": "Validation error halo on aria-invalid form fields paired with #bd1f38 border."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Exponential ease-out curve for crisp hardware-like operate feedback."
+      },
+      {
+        "name": "duration-fast",
+        "value": "150ms",
+        "purpose": "Hover, active button press (translateY(1px)), tab switch, and PVC card lift transitions."
+      },
+      {
+        "name": "duration-normal",
+        "value": "220ms",
+        "purpose": "Cabinet dock state border shifts and cardDockReveal clip-path entrance when a new player seats."
+      },
+      {
+        "name": "live-pulse",
+        "value": "2s ease-in-out infinite",
+        "purpose": "Subtle opacity and scale breathing on the 7px emerald playing indicator dot."
+      },
+      {
+        "name": "callout-slide",
+        "value": "240ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Top-down entrance for the #f3c424 TV voice callout ribbon."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "Global animation and transition collapse under prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "720px"
+      },
+      {
+        "name": "tablet",
+        "value": "1080px"
+      },
+      {
+        "name": "workspace-max",
+        "value": "1360px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Solid primary or per-game CTA reserved for the main enqueue submission and calling the next player to an idle cabinet.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/></svg><span>呼叫下一组上 1号机</span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 8px 14px; border-radius: 10px; border: 1px solid transparent; background: var(--accent-primary, #0b67c2); color: var(--ink-inverse, #ffffff); font-family: var(--font-ui, \"Lexend\", \"Noto Sans SC\", sans-serif); font-size: var(--text-sm, 0.875rem); font-weight: 600; line-height: 1.2; cursor: pointer; transition: transform var(--duration-fast, 150ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), background var(--duration-fast, 150ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-btn-primary:hover { background: var(--accent-primary-hover, #0954a0); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent-primary, #0b67c2); outline-offset: 2px; }"
+    },
+    {
+      "name": "Tinted Requeue Button",
+      "kind": "button",
+      "refersTo": "button-game-tint",
+      "description": "Secondary-accent tinted action button for one-tap post-game re-queuing (打完并一键续排) that saturates solid only on hover.",
+      "html": "<button type=\"button\" class=\"ds-btn-tint\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg><span>打完并一键续排</span></button>",
+      "css": ".ds-btn-tint { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 8px 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--game-maimai, #0b67c2) 30%, transparent); background: color-mix(in srgb, var(--game-maimai, #0b67c2) 10%, #ffffff); color: var(--game-maimai, #0b67c2); font-family: var(--font-ui, \"Lexend\", \"Noto Sans SC\", sans-serif); font-size: var(--text-sm, 0.875rem); font-weight: 600; line-height: 1.2; cursor: pointer; transition: transform var(--duration-fast, 150ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), background var(--duration-fast, 150ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--duration-fast, 150ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--duration-fast, 150ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-btn-tint:hover { background: var(--game-maimai, #0b67c2); border-color: transparent; color: #ffffff; } .ds-btn-tint:active { transform: translateY(1px); } .ds-btn-tint:focus-visible { outline: 2px solid var(--accent-primary, #0b67c2); outline-offset: 2px; }"
+    },
+    {
+      "name": "Rack-Edge Game Index Tabs",
+      "kind": "nav",
+      "refersTo": "rack-game-tab",
+      "description": "Flush connected hardware-style game index tabs locking seamlessly into the horizontal console divider with bespoke controller emblems.",
+      "html": "<div class=\"ds-game-strip\" role=\"tablist\" aria-label=\"选择游戏\"><button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"ds-game-tab\" style=\"--ds-accent:#0b67c2\"><span class=\"ds-game-emblem\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 32 32\" fill=\"none\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"12.5\" stroke=\"currentColor\" stroke-width=\"2.1\"/><circle cx=\"16\" cy=\"16\" r=\"6.4\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-opacity=\"0.6\"/><circle cx=\"20.8\" cy=\"4.5\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"27.5\" cy=\"11.2\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"27.5\" cy=\"20.8\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"20.8\" cy=\"27.5\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"11.2\" cy=\"27.5\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"4.5\" cy=\"20.8\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"4.5\" cy=\"11.2\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"11.2\" cy=\"4.5\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"16\" cy=\"16\" r=\"2.2\" fill=\"currentColor\"/></svg></span><span class=\"ds-game-meta\"><span class=\"ds-game-name\">舞萌 maimai DX</span><span class=\"ds-game-counts\">2/2 在玩</span></span><span class=\"ds-game-badge\">3</span></button><button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"ds-game-tab\" style=\"--ds-accent:#965900\"><span class=\"ds-game-emblem\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 32 32\" fill=\"none\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"3\" height=\"14\" rx=\"1.5\" fill=\"currentColor\" fill-opacity=\"0.85\"/><rect x=\"26\" y=\"5\" width=\"3\" height=\"14\" rx=\"1.5\" fill=\"currentColor\" fill-opacity=\"0.85\"/><path d=\"M8.5 8.5H23.5\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-dasharray=\"2.5 2.5\"/><path d=\"M10.5 13H21.5\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-opacity=\"0.65\"/><rect x=\"3\" y=\"21\" width=\"26\" height=\"6.5\" rx=\"2\" stroke=\"currentColor\" stroke-width=\"1.9\"/><line x1=\"9.5\" y1=\"21\" x2=\"9.5\" y2=\"27.5\" stroke=\"currentColor\" stroke-width=\"1.4\"/><line x1=\"16\" y1=\"21\" x2=\"16\" y2=\"27.5\" stroke=\"currentColor\" stroke-width=\"1.4\"/><line x1=\"22.5\" y1=\"21\" x2=\"22.5\" y2=\"27.5\" stroke=\"currentColor\" stroke-width=\"1.4\"/></svg></span><span class=\"ds-game-meta\"><span class=\"ds-game-name\">中二节奏 CHUNITHM</span><span class=\"ds-game-counts\">1/1 在玩</span></span><span class=\"ds-game-badge\">1</span></button></div>",
+      "css": ".ds-game-strip { display: flex; align-items: stretch; gap: 4px; border-bottom: 1.5px solid var(--line-default, rgba(18, 24, 38, 0.14)); font-family: var(--font-ui, \"Lexend\", \"Noto Sans SC\", sans-serif); } .ds-game-tab { position: relative; flex: 1; display: flex; align-items: center; gap: 11px; padding: 11px 14px 12px; border-radius: 12px 12px 0 0; border: 1px solid var(--line-subtle, rgba(18, 24, 38, 0.08)); border-bottom: none; background: rgba(255, 255, 255, 0.56); color: var(--ink-secondary, #414e65); text-align: left; cursor: pointer; transition: background var(--duration-fast, 150ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--duration-fast, 150ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-game-tab:hover { background: rgba(255, 255, 255, 0.88); border-color: var(--line-default, rgba(18, 24, 38, 0.14)); } .ds-game-tab[aria-selected=\"true\"] { background: var(--bg-surface, #ffffff); border: 1.5px solid var(--line-default, rgba(18, 24, 38, 0.14)); border-bottom: 2px solid var(--bg-surface, #ffffff); margin-bottom: -1.5px; color: var(--ink-primary, #121826); } .ds-game-tab:focus-visible { outline: 2px solid var(--accent-primary, #0b67c2); outline-offset: -2px; } .ds-game-emblem { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in srgb, var(--ds-accent) 11%, #ffffff); color: var(--ds-accent); flex-shrink: 0; } .ds-game-tab[aria-selected=\"true\"] .ds-game-emblem { background: var(--ds-accent); color: #ffffff; } .ds-game-meta { display: flex; flex-direction: column; min-width: 0; flex: 1; } .ds-game-name { font-family: var(--font-display, \"Chakra Petch\", \"Noto Sans SC\", sans-serif); font-size: var(--text-base, 0.9375rem); font-weight: 700; line-height: 1.25; } .ds-game-counts { margin-top: 2px; font-size: var(--text-xs, 0.75rem); color: var(--ink-muted, #5a6880); font-variant-numeric: tabular-nums; } .ds-game-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 22px; padding: 0 7px; border-radius: var(--radius-pill, 999px); font-family: var(--font-mono, \"JetBrains Mono\", monospace); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--bg-rail-track, #dde4ee); color: var(--ink-secondary, #414e65); } .ds-game-tab[aria-selected=\"true\"] .ds-game-badge { background: color-mix(in srgb, var(--ds-accent) 14%, #ffffff); color: var(--ds-accent); }"
+    },
+    {
+      "name": "Cabinet Dock Bay",
+      "kind": "card",
+      "refersTo": "cabinet-dock",
+      "description": "Un-nested active cabinet bay staging current player names at 2rem display scale with live emerald chip, mode badge, memo ribbon, and bottom action strip.",
+      "html": "<article class=\"ds-cabinet-dock\"><div class=\"ds-dock-head\"><div class=\"ds-dock-id\"><span class=\"ds-dock-emblem\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 32 32\" fill=\"none\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"12.5\" stroke=\"currentColor\" stroke-width=\"2.1\"/><circle cx=\"16\" cy=\"16\" r=\"6.4\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-opacity=\"0.6\"/><circle cx=\"20.8\" cy=\"4.5\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"27.5\" cy=\"11.2\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"27.5\" cy=\"20.8\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"20.8\" cy=\"27.5\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"11.2\" cy=\"27.5\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"4.5\" cy=\"20.8\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"4.5\" cy=\"11.2\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"11.2\" cy=\"4.5\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"16\" cy=\"16\" r=\"2.2\" fill=\"currentColor\"/></svg></span><div><div class=\"ds-dock-label\">1号机</div><div class=\"ds-dock-timer\">已上机 04:18</div></div></div><span class=\"ds-live-chip\"><span class=\"ds-live-dot\"></span>游玩中</span></div><div class=\"ds-dock-stage\"><div class=\"ds-player-display\"><span>小熊</span><span class=\"ds-duo-amp\">&amp;</span><span>阿橙</span></div><div class=\"ds-dock-meta\"><span class=\"ds-mode-duo\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg>2P 双人拼机</span><span class=\"ds-memo-ribbon\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z\"/><path d=\"M15 3v4a2 2 0 0 0 2 2h4\"/></svg>一起练新曲</span></div></div><div class=\"ds-dock-actions\"><button type=\"button\" class=\"ds-dock-btn-tint\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg>打完并一键续排</button><button type=\"button\" class=\"ds-dock-btn-soft\">结束下机</button></div></article>",
+      "css": ".ds-cabinet-dock { border-radius: var(--radius-lg, 16px); background: var(--bg-surface, #ffffff); border: 1.5px solid color-mix(in srgb, var(--game-maimai, #0b67c2) 40%, var(--line-default, rgba(18, 24, 38, 0.14))); display: flex; flex-direction: column; overflow: hidden; font-family: var(--font-ui, \"Lexend\", \"Noto Sans SC\", sans-serif); max-width: 420px; } .ds-dock-head { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line-subtle, rgba(18, 24, 38, 0.08)); background: var(--bg-surface-subtle, #f5f7fb); } .ds-dock-id { display: flex; align-items: center; gap: 10px; } .ds-dock-emblem { width: 34px; height: 34px; border-radius: 9px; background: color-mix(in srgb, var(--game-maimai, #0b67c2) 11%, #ffffff); color: var(--game-maimai, #0b67c2); display: grid; place-items: center; } .ds-dock-label { font-family: var(--font-display, \"Chakra Petch\", \"Noto Sans SC\", sans-serif); font-size: var(--text-md, 1.0625rem); font-weight: 700; color: var(--ink-primary, #121826); line-height: 1.2; } .ds-dock-timer { font-family: var(--font-mono, \"JetBrains Mono\", monospace); font-size: var(--text-xs, 0.75rem); color: var(--ink-muted, #5a6880); font-variant-numeric: tabular-nums; margin-top: 2px; } .ds-live-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--radius-pill, 999px); font-size: var(--text-xs, 0.75rem); font-weight: 700; background: var(--status-live-bg, #e4f6ee); color: var(--status-live, #0a744d); } .ds-live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--status-live-dot, #109e68); } .ds-dock-stage { padding: 20px 18px 18px; display: flex; flex-direction: column; gap: 10px; } .ds-player-display { font-family: var(--font-display, \"Chakra Petch\", \"Noto Sans SC\", sans-serif); font-size: 2rem; font-weight: 700; letter-spacing: -0.025em; color: var(--ink-primary, #121826); line-height: 1.15; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; } .ds-duo-amp { font-size: 1.25rem; font-weight: 700; color: var(--status-duo, #ad1843); } .ds-dock-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .ds-mode-duo { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-pill, 999px); font-size: 11px; font-weight: 700; background: var(--status-duo-bg, #fcebf0); color: var(--status-duo, #ad1843); } .ds-memo-ribbon { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 6px; background: var(--status-note-bg, #fff7dc); border: 1px solid var(--status-note-border, #e5cb7c); color: var(--status-note, #5e3a00); font-size: var(--text-xs, 0.75rem); font-weight: 600; } .ds-dock-actions { padding: 12px 16px; border-top: 1px solid var(--line-subtle, rgba(18, 24, 38, 0.08)); background: var(--bg-surface-subtle, #f5f7fb); display: flex; gap: 8px; } .ds-dock-btn-tint, .ds-dock-btn-soft { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 8px 12px; border-radius: 10px; font-size: var(--text-sm, 0.875rem); font-weight: 600; cursor: pointer; transition: background var(--duration-fast, 150ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--duration-fast, 150ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--duration-fast, 150ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-dock-btn-tint { background: color-mix(in srgb, var(--game-maimai, #0b67c2) 10%, #ffffff); border: 1px solid color-mix(in srgb, var(--game-maimai, #0b67c2) 30%, transparent); color: var(--game-maimai, #0b67c2); } .ds-dock-btn-tint:hover { background: var(--game-maimai, #0b67c2); border-color: transparent; color: #ffffff; } .ds-dock-btn-soft { background: var(--bg-surface, #ffffff); border: 1px solid var(--line-subtle, rgba(18, 24, 38, 0.08)); color: var(--ink-secondary, #414e65); } .ds-dock-btn-soft:hover { background: var(--bg-rail-track, #dde4ee); color: var(--ink-primary, #121826); } .ds-dock-btn-tint:focus-visible, .ds-dock-btn-soft:focus-visible { outline: 2px solid var(--accent-primary, #0b67c2); outline-offset: 2px; }"
+    },
+    {
+      "name": "PVC Queue Card on Frosted Rail",
+      "kind": "custom",
+      "refersTo": "pvc-queue-card",
+      "description": "Signature single-layer PVC card slotted into the recessed frosted-acrylic rail channel, featuring an etched #01 stub with IC contact pad and borderless hover lift.",
+      "html": "<div class=\"ds-rail-channel\"><div class=\"ds-pvc-card\" tabindex=\"0\"><div class=\"ds-pvc-stub\"><span class=\"ds-pvc-num\">#01</span><span class=\"ds-pvc-tag\">NEXT</span><span class=\"ds-pvc-chip\"><svg width=\"20\" height=\"15\" viewBox=\"0 0 20 15\" fill=\"none\" aria-hidden=\"true\"><rect x=\"0.75\" y=\"0.75\" width=\"18.5\" height=\"13.5\" rx=\"2.5\" stroke=\"currentColor\" stroke-width=\"1.2\"/><line x1=\"6.5\" y1=\"1\" x2=\"6.5\" y2=\"14\" stroke=\"currentColor\" stroke-width=\"1\"/><line x1=\"13.5\" y1=\"1\" x2=\"13.5\" y2=\"14\" stroke=\"currentColor\" stroke-width=\"1\"/><line x1=\"1\" y1=\"7.5\" x2=\"6.5\" y2=\"7.5\" stroke=\"currentColor\" stroke-width=\"1\"/><line x1=\"13.5\" y1=\"7.5\" x2=\"19\" y2=\"7.5\" stroke=\"currentColor\" stroke-width=\"1\"/></svg></span></div><div class=\"ds-pvc-body\"><div class=\"ds-pvc-headline\"><span class=\"ds-pvc-player\">小雨</span><span class=\"ds-tag-solo\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></svg>1P 单人</span><span class=\"ds-tag-mine\">我的排卡</span></div><div class=\"ds-pvc-meta\"><span class=\"ds-pvc-memo\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z\"/><path d=\"M15 3v4a2 2 0 0 0 2 2h4\"/></svg>单刷录手元</span><span class=\"ds-pvc-wait\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/></svg>已等 5 分钟</span></div></div><div class=\"ds-pvc-actions\"><button type=\"button\" class=\"ds-pvc-btn-soft\">暂离顺延</button></div></div></div>",
+      "css": ".ds-rail-channel { border-radius: var(--radius-lg, 16px); background: var(--bg-rail-track, #dde4ee); border: 1px solid var(--line-default, rgba(18, 24, 38, 0.14)); padding: 10px; font-family: var(--font-ui, \"Lexend\", \"Noto Sans SC\", sans-serif); } .ds-pvc-card { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 15px 12px 12px; border-radius: var(--radius-md, 12px); background: var(--bg-surface, #ffffff); border: 1px solid color-mix(in srgb, var(--game-maimai, #0b67c2) 48%, transparent); transition: transform var(--duration-fast, 150ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--duration-fast, 150ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--duration-fast, 150ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-pvc-card:hover { transform: translateY(-1px); border-color: transparent; box-shadow: var(--shadow-lift, 0 12px 26px -10px rgba(15, 25, 45, 0.2)); } .ds-pvc-card:focus-visible { outline: 2px solid var(--accent-primary, #0b67c2); outline-offset: 2px; } .ds-pvc-stub { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 8px; border-radius: 9px; background: color-mix(in srgb, var(--game-maimai, #0b67c2) 11%, #ffffff); color: var(--game-maimai, #0b67c2); border-right: 1px solid var(--line-subtle, rgba(18, 24, 38, 0.08)); font-variant-numeric: tabular-nums; } .ds-pvc-num { font-family: var(--font-mono, \"JetBrains Mono\", monospace); font-size: 15px; font-weight: 700; line-height: 1; } .ds-pvc-tag { font-family: var(--font-mono, \"JetBrains Mono\", monospace); font-size: 10px; font-weight: 700; letter-spacing: 0.04em; opacity: 0.85; } .ds-pvc-chip { color: #b88b2a; display: inline-flex; margin-top: 1px; } .ds-pvc-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; } .ds-pvc-headline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .ds-pvc-player { font-family: var(--font-display, \"Chakra Petch\", \"Noto Sans SC\", sans-serif); font-size: 1.15rem; font-weight: 700; color: var(--ink-primary, #121826); line-height: 1.25; } .ds-tag-solo, .ds-tag-mine { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-pill, 999px); font-size: 11px; font-weight: 700; } .ds-tag-solo { background: var(--status-solo-bg, #eaeff6); color: var(--status-solo, #334155); } .ds-tag-mine { background: var(--accent-primary-soft, #e6f1fc); color: var(--accent-primary, #0b67c2); } .ds-pvc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: var(--text-xs, 0.75rem); color: var(--ink-muted, #5a6880); font-variant-numeric: tabular-nums; } .ds-pvc-memo { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 6px; background: var(--status-note-bg, #fff7dc); border: 1px solid var(--status-note-border, #e5cb7c); color: var(--status-note, #5e3a00); font-weight: 600; } .ds-pvc-wait { display: inline-flex; align-items: center; gap: 4px; } .ds-pvc-btn-soft { min-height: 32px; padding: 5px 10px; border-radius: var(--radius-sm, 8px); border: 1px solid var(--line-subtle, rgba(18, 24, 38, 0.08)); background: var(--bg-surface-subtle, #f5f7fb); color: var(--ink-secondary, #414e65); font-size: var(--text-xs, 0.75rem); font-weight: 600; cursor: pointer; transition: background var(--duration-fast, 150ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--duration-fast, 150ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-pvc-btn-soft:hover { background: var(--bg-rail-track, #dde4ee); color: var(--ink-primary, #121826); } .ds-pvc-btn-soft:focus-visible { outline: 2px solid var(--accent-primary, #0b67c2); outline-offset: 2px; }"
+    },
+    {
+      "name": "Enqueue Input & Quick Remark Field",
+      "kind": "input",
+      "refersTo": "text-input",
+      "description": "Mandatory solo-remark field with required badge, WCAG-AA placeholder ink, 3px blue focus halo, and one-tap preset remark chips.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-remark-input\"><span class=\"ds-label-left\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z\"/><path d=\"M15 3v4a2 2 0 0 0 2 2h4\"/></svg>单人游玩备注</span><span class=\"ds-required-badge\">单人必填</span></label><input id=\"ds-remark-input\" type=\"text\" class=\"ds-text-input\" placeholder=\"如：单刷冲段、录手元、推指定谱面...\" /><div class=\"ds-chip-group\"><button type=\"button\" class=\"ds-quick-chip\">单刷冲段</button><button type=\"button\" class=\"ds-quick-chip\">录手元</button><button type=\"button\" class=\"ds-quick-chip\">单人推歌</button></div></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; font-family: var(--font-ui, \"Lexend\", \"Noto Sans SC\", sans-serif); max-width: 340px; } .ds-field-label { display: flex; align-items: center; justify-content: space-between; font-size: var(--text-xs, 0.75rem); font-weight: 700; color: var(--ink-secondary, #414e65); } .ds-label-left { display: inline-flex; align-items: center; gap: 5px; } .ds-required-badge { padding: 1px 7px; border-radius: var(--radius-pill, 999px); background: var(--status-note-bg, #fff7dc); border: 1px solid var(--status-note-border, #e5cb7c); color: var(--status-note, #5e3a00); font-size: 11px; font-weight: 700; } .ds-text-input { width: 100%; min-height: 42px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line-default, rgba(18, 24, 38, 0.14)); background: var(--bg-surface, #ffffff); color: var(--ink-primary, #121826); font-size: var(--text-sm, 0.875rem); transition: border-color var(--duration-fast, 150ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--duration-fast, 150ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-text-input::placeholder { color: #59667d; } .ds-text-input:hover { border-color: var(--line-strong, rgba(18, 24, 38, 0.24)); } .ds-text-input:focus { outline: none; border-color: var(--accent-primary, #0b67c2); box-shadow: 0 0 0 3px rgba(11, 103, 194, 0.14); } .ds-chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; } .ds-quick-chip { padding: 4px 9px; border-radius: var(--radius-pill, 999px); border: 1px solid var(--line-default, rgba(18, 24, 38, 0.14)); background: var(--bg-surface-subtle, #f5f7fb); color: var(--ink-secondary, #414e65); font-size: 12px; font-weight: 600; cursor: pointer; transition: background var(--duration-fast, 150ms), border-color var(--duration-fast, 150ms), color var(--duration-fast, 150ms); } .ds-quick-chip:hover { background: var(--status-note-bg, #fff7dc); border-color: var(--status-note-border, #e5cb7c); color: var(--status-note, #5e3a00); } .ds-quick-chip:focus-visible { outline: 2px solid var(--accent-primary, #0b67c2); outline-offset: 2px; }"
+    },
+    {
+      "name": "Semantic Mode Tags & Memo Ribbon",
+      "kind": "chip",
+      "refersTo": "remark-ribbon",
+      "description": "Zero-collision arcade etiquette vocabulary separating live play, 2P duo, 1P solo, deferral count, pinned solo-remark memo ribbons, and interactive remark preset chips.",
+      "html": "<div class=\"ds-badge-showcase\"><span class=\"ds-chip-live\"><span class=\"ds-chip-dot\"></span>游玩中</span><span class=\"ds-chip-duo\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg>2P 拼机</span><span class=\"ds-chip-solo\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></svg>1P 单人</span><span class=\"ds-chip-defer\">已顺延 1 次</span><span class=\"ds-chip-memo\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z\"/><path d=\"M15 3v4a2 2 0 0 0 2 2h4\"/></svg>单刷冲段</span><button type=\"button\" class=\"ds-chip-preset\">+ 录手元</button></div>",
+      "css": ".ds-badge-showcase { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--font-ui, \"Lexend\", \"Noto Sans SC\", sans-serif); } .ds-chip-live { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--radius-pill, 999px); font-size: var(--text-xs, 0.75rem); font-weight: 700; background: var(--status-live-bg, #e4f6ee); color: var(--status-live, #0a744d); } .ds-chip-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--status-live-dot, #109e68); } .ds-chip-duo, .ds-chip-solo, .ds-chip-defer { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-pill, 999px); font-size: 11px; font-weight: 700; } .ds-chip-duo { background: var(--status-duo-bg, #fcebf0); color: var(--status-duo, #ad1843); } .ds-chip-solo { background: var(--status-solo-bg, #eaeff6); color: var(--status-solo, #334155); } .ds-chip-defer { background: var(--status-warn-bg, #fff0eb); color: var(--status-warn, #b03216); } .ds-chip-memo { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 6px; background: var(--status-note-bg, #fff7dc); border: 1px solid var(--status-note-border, #e5cb7c); color: var(--status-note, #5e3a00); font-size: var(--text-xs, 0.75rem); font-weight: 600; line-height: 1.4; } .ds-chip-preset { padding: 4px 9px; border-radius: var(--radius-pill, 999px); border: 1px solid var(--line-default, rgba(18, 24, 38, 0.14)); background: var(--bg-surface-subtle, #f5f7fb); color: var(--ink-secondary, #414e65); font-size: 12px; font-weight: 600; cursor: pointer; transition: background var(--duration-fast, 150ms), border-color var(--duration-fast, 150ms), color var(--duration-fast, 150ms); } .ds-chip-preset:hover { background: var(--status-note-bg, #fff7dc); border-color: var(--status-note-border, #e5cb7c); color: var(--status-note, #5e3a00); } .ds-chip-preset:focus-visible { outline: 2px solid var(--accent-primary, #0b67c2); outline-offset: 2px; }"
+    },
+    {
+      "name": "TV Callout Ribbon & Matte-Charcoal Panel",
+      "kind": "custom",
+      "refersTo": "tv-panel",
+      "description": "5-meter big-screen matte-charcoal panel and high-contrast gold callout banner designed for legibility across dim arcade studios.",
+      "html": "<div class=\"ds-tv-shell\"><div class=\"ds-tv-callout\"><span class=\"ds-tv-callout-text\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/></svg>请 奶茶 &amp; 咕咕 前往「舞萌 maimai DX · 1号机」</span><button type=\"button\" class=\"ds-tv-dismiss\">知道了</button></div><section class=\"ds-tv-panel\"><div class=\"ds-tv-head\"><div class=\"ds-tv-title\"><span class=\"ds-tv-emblem\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 32 32\" fill=\"none\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"12.5\" stroke=\"currentColor\" stroke-width=\"2.1\"/><circle cx=\"16\" cy=\"16\" r=\"6.4\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-opacity=\"0.6\"/><circle cx=\"20.8\" cy=\"4.5\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"27.5\" cy=\"11.2\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"27.5\" cy=\"20.8\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"20.8\" cy=\"27.5\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"11.2\" cy=\"27.5\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"4.5\" cy=\"20.8\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"4.5\" cy=\"11.2\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"11.2\" cy=\"4.5\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"16\" cy=\"16\" r=\"2.2\" fill=\"currentColor\"/></svg></span><span>舞萌 maimai DX</span></div><span class=\"ds-tv-count\">3 组排队中</span></div><div class=\"ds-tv-body\"><div class=\"ds-tv-cab\"><div class=\"ds-tv-cab-row\"><span>1号机</span><span class=\"ds-tv-elapsed\">04:18</span></div><div class=\"ds-tv-player\">小熊 &amp; 阿橙</div></div><div class=\"ds-tv-queue\"><div class=\"ds-tv-qrow\"><span class=\"ds-tv-pos\">NEXT</span><span class=\"ds-tv-qname\">奶茶 &amp; 咕咕</span></div></div></div></section></div>",
+      "css": ".ds-tv-shell { background: var(--tv-bg, #121213); color: var(--tv-ink, #f5f5f4); padding: 14px; border-radius: var(--radius-lg, 16px); display: flex; flex-direction: column; gap: 12px; font-family: var(--font-ui, \"Lexend\", \"Noto Sans SC\", sans-serif); } .ds-tv-callout { background: var(--tv-callout-bg, #f3c424); color: var(--tv-callout-ink, #121213); padding: 12px 16px; border-radius: var(--radius-md, 12px); display: flex; align-items: center; justify-content: space-between; gap: 12px; } .ds-tv-callout-text { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display, \"Chakra Petch\", \"Noto Sans SC\", sans-serif); font-size: 1.05rem; font-weight: 700; } .ds-tv-dismiss { min-height: 32px; padding: 5px 12px; border-radius: 9px; border: 1px solid transparent; background: var(--tv-bg, #121213); color: #ffffff; font-size: var(--text-xs, 0.75rem); font-weight: 600; cursor: pointer; transition: background var(--duration-fast, 150ms); } .ds-tv-dismiss:hover { background: #29292d; } .ds-tv-dismiss:focus-visible { outline: 2px solid #121213; outline-offset: 2px; } .ds-tv-panel { border-radius: var(--radius-lg, 16px); background: var(--tv-surface, #1b1b1d); border: 1px solid var(--tv-line, rgba(255, 255, 255, 0.12)); overflow: hidden; } .ds-tv-head { padding: 12px 16px; background: var(--tv-band, #232326); border-bottom: 1px solid var(--tv-line, rgba(255, 255, 255, 0.12)); display: flex; align-items: center; justify-content: space-between; } .ds-tv-title { display: flex; align-items: center; gap: 10px; font-family: var(--font-display, \"Chakra Petch\", \"Noto Sans SC\", sans-serif); font-size: 1.15rem; font-weight: 700; color: #ffffff; } .ds-tv-emblem { width: 32px; height: 32px; border-radius: 9px; background: var(--game-maimai, #0b67c2); color: #ffffff; display: grid; place-items: center; } .ds-tv-count { padding: 3px 10px; border-radius: var(--radius-pill, 999px); background: rgba(255, 255, 255, 0.08); font-size: var(--text-xs, 0.75rem); font-weight: 700; font-variant-numeric: tabular-nums; } .ds-tv-body { display: grid; grid-template-columns: 1.2fr 1fr; } .ds-tv-cab { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; } .ds-tv-cab-row { display: flex; justify-content: space-between; font-size: var(--text-sm, 0.875rem); color: var(--tv-ink-secondary, #b4b4ba); font-weight: 600; } .ds-tv-elapsed { font-family: var(--font-mono, \"JetBrains Mono\", monospace); font-variant-numeric: tabular-nums; } .ds-tv-player { font-family: var(--font-display, \"Chakra Petch\", \"Noto Sans SC\", sans-serif); font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; color: #ffffff; line-height: 1.15; } .ds-tv-queue { padding: 14px 16px; border-left: 1px solid var(--tv-line, rgba(255, 255, 255, 0.12)); display: flex; align-items: center; } .ds-tv-qrow { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: var(--radius-sm, 8px); background: rgba(243, 196, 36, 0.13); } .ds-tv-pos { font-family: var(--font-mono, \"JetBrains Mono\", monospace); font-size: 0.9rem; font-weight: 700; color: var(--tv-callout-bg, #f3c424); font-variant-numeric: tabular-nums; } .ds-tv-qname { font-family: var(--font-display, \"Chakra Petch\", \"Noto Sans SC\", sans-serif); font-size: 1.05rem; font-weight: 700; color: #ffffff; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Acrylic Card Rail",
+    "overview": "This design system translates the physical frosted-acrylic card rail mounted beside Japanese rhythm-game cabinets into a fast, zero-friction operate console and an across-the-room TV callout board. Players holding a phone between credits encounter a bright pearl-acrylic backplate (`#eef2f7`), flush rack-edge game index tabs, side-by-side cabinet bays, and a recessed acrylic slot channel (`#dde4ee`) carrying crisp single-layer white PVC queue cards (`#ffffff`) stamped with etched `#01` stubs, IC contact pads, and pinned memo-note ribbons for solo remarks.\n\nThe system deliberately rejects both dark-neon SaaS cards and sterile clinic waiting-ticket screens. Operate-mode surfaces stay bright, calm, and scannable under mixed indoor arcade lighting, while the dedicated big-screen TV mode shifts into a true neutral matte-charcoal board (`#121213`) with high-contrast callout ribbons (`#f3c424`) tuned for five-meter legibility beside illuminated cabinets.",
+    "keyCharacteristics": [
+      "Tactile pearl-acrylic and frosted-channel tonal layering on the operate console, paired with a true neutral matte-charcoal TV board.",
+      "Per-game color coding (maimai blue, CHUNITHM amber, O.N.G.E.K.I. crimson, SDVX violet) calibrated to a shared WCAG AA contrast band (`>= 5.6:1` with white).",
+      "Single-source elevation: hairline structural strokes at rest, clearing cleanly to borderless shadows only on card hover lift and modal overlays.",
+      "Arcade-native semantic separation for 2P pair play, 1P solo play, mandatory solo remarks, and polite one-slot deferrals.",
+      "Dominant player-name display typography (`2rem` operate bays, `2.5rem` TV board) anchored by tabular monospace indices and bespoke geometric controller emblems."
+    ],
+    "rules": [
+      {
+        "name": "The Per-Game Accent Budget Rule",
+        "body": "Solid per-game accent fills belong only to the active game emblem, the main enqueue submit button, and the vacant-cabinet call-next CTA; secondary actions such as \"打完并一键续排\" use a 10% tinted fill (`color-mix(in srgb, var(--game-accent) 10%, #ffffff)`) that saturates solid only on hover, keeping active cabinet status louder than chrome.",
+        "section": "colors"
+      },
+      {
+        "name": "The Zero-Collision Etiquette Rule",
+        "body": "On operate consoles, every arcade etiquette state occupies a distinct hue family—emerald for live play, rose for 2P pairs, cool slate for 1P solo, warm memo-cream for pinned solo remarks, and rust for deferrals—so players decode turn status at a glance without reading a legend.",
+        "section": "colors"
+      },
+      {
+        "name": "The True Neutral Charcoal TV Rule",
+        "body": "Full-viewport big-screen mode drops cool pearl acrylic in favor of zero-slate matte charcoal (`#121213`, `#1b1b1d`, `#232326`) so `#f5f5f4` player names and `#f3c424` callout banners cut cleanly across dimly lit arcade rooms at 5 meters.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dominant Player Stage Rule",
+        "body": "Active player names inside cabinet docks always render at `>= 2rem` (`32px`) on desktop operate consoles (`1.65rem` on mobile) and `>= 2.2rem`–`2.5rem` on the TV board, ensuring the person currently at the machine is the single largest visual anchor on screen.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Index Rule",
+        "body": "Every numeric counter, elapsed cabinet timer, `#01` card stub, and wall clock applies `font-variant-numeric: tabular-nums` (paired with JetBrains Mono for indices and clocks) so 1-second timer ticks and queue updates never jitter adjacent layout.",
+        "section": "typography"
+      },
+      {
+        "name": "The Border-or-Shadow Rule",
+        "body": "Never stack a structural border and a drop shadow simultaneously on the same surface. Resting docks, tabs, panels, and PVC cards use `1px`–`1.5px` hairlines with zero shadow; on PVC card hover, `border-color` clears to `transparent` as `Lift Shadow` appears; dialogs and toasts carry `Overlay Shadow` with `border: none`.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do preserve the Border-or-Shadow Rule: use `1px`–`1.5px` structural hairlines on resting cards and docks, clear borders to `transparent` when `Lift Shadow` appears on PVC card hover, and omit borders on `Overlay Shadow` dialogs.",
+      "Do keep all per-game accents calibrated in the 47%–53% OKLCH lightness band (`#0b67c2`, `#965900`, `#c41e4c`, `#5632d6`) so white text on active emblems and primary CTAs clears WCAG AA (`>= 5.6:1`).",
+      "Do stage active cabinet player names at dominant display scale (`2rem` operate console, `2.5rem` TV board) in Chakra Petch + Noto Sans SC and apply `tabular-nums` to every live timer, queue count, and `#01` card stub.",
+      "Do separate 2P duo badges (`#ad1843` / `#fcebf0`), 1P solo badges (`#334155` / `#eaeff6`), and pinned solo-remark memo ribbons (`#5e3a00` / `#fff7dc` with `#e5cb7c` hairline) by both hue family and corner geometry (`999px` pills vs. `6px` memo ribbons) on operate views.",
+      "Do render full-viewport TV surfaces on true neutral matte charcoal (`#121213` / `#1b1b1d` / `#232326`) with edge-to-edge hairline dividers and `#f3c424` callout banners for 5-meter readability.",
+      "Do honor `prefers-reduced-motion: reduce` (`0.01ms` collapse) and keep operate interactions fast on `150ms`–`220ms` `cubic-bezier(0.16, 1, 0.3, 1)`."
+    ],
+    "donts": [
+      "Don't stack structural borders and drop shadows simultaneously on resting cards, rack-edge tabs, or modal dialogs.",
+      "Don't turn the light frosted pearl-acrylic operate console (`#eef2f7`) into a dark-neon dashboard or introduce blue-slate dark backgrounds onto the neutral charcoal TV board.",
+      "Don't detach rack-edge game index tabs into floating rounded cards or insert decorative eyebrow kickers above cabinet and PVC card player names.",
+      "Don't apply pill radii (`999px`) to primary buttons, form inputs, cabinet docks, or PVC queue cards; restrict full pills to compact status chips, counts, and remark presets.",
+      "Don't fill multiple competing buttons in the same cabinet action row with solid accent color; keep at most one solid CTA per cluster and step secondary actions down to `btn-game-tint` or `btn-soft`.",
+      "Don't substitute generic emoji or icon-font glyphs for the four bespoke geometric controller emblems or the PVC card IC contact pad; keep inline SVGs."
+    ]
+  }
+}
