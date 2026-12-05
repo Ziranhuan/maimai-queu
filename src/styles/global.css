@@ -972,16 +972,6 @@ button {
   background: var(--bg-rail-track);
 }
 
-.segmented-control[data-cols='3'] {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-}
-
-.segmented-control[data-cols='3'] .segment-btn {
-  padding: 8px 6px;
-  font-size: 0.8125rem;
-}
-
 .seeking-pair-hint {
   padding: 9px 12px;
   border-radius: 10px;

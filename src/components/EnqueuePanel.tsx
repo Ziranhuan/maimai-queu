@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertCircle, PlusCircle, QrCode, StickyNote, User, UserPlus, Users } from 'lucide-react';
+import { AlertCircle, PlusCircle, QrCode, StickyNote, User, UserPlus } from 'lucide-react';
 import type { EnqueueInput, GameConfig } from '../types/queue';
 import { GameEmblem } from './GameEmblem';
 
@@ -12,7 +12,7 @@ interface EnqueuePanelProps {
   onOpenQr: () => void;
 }
 
-type EnqueueTabMode = 'duo' | 'seek' | 'solo';
+type EnqueueTabMode = 'pair' | 'solo';
 
 const SOLO_REMARK_PRESETS = ['单刷冲段', '录手元', '单人推歌', '理论值/AP 攻坚', '单人练谱'];
 
@@ -24,16 +24,14 @@ export const EnqueuePanel: React.FC<EnqueuePanelProps> = ({
   onEnqueue,
   onOpenQr,
 }) => {
-  const [tabMode, setTabMode] = useState<EnqueueTabMode>(game.supportsDuo ? 'duo' : 'solo');
+  const [tabMode, setTabMode] = useState<EnqueueTabMode>(game.supportsDuo ? 'pair' : 'solo');
   const [player1, setPlayer1] = useState(rememberedNickname);
-  const [player2, setPlayer2] = useState('');
   const [remark, setRemark] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    setTabMode(game.supportsDuo ? 'duo' : 'solo');
-    setPlayer2('');
+    setTabMode(game.supportsDuo ? 'pair' : 'solo');
     setRemark('');
     setError('');
   }, [game.id, game.supportsDuo]);
@@ -44,7 +42,8 @@ export const EnqueuePanel: React.FC<EnqueuePanelProps> = ({
     }
   }, [rememberedNickname]);
 
-  const soloRemarkRequired = tabMode === 'solo' && game.requireSoloRemark;
+  const isPairMode = game.supportsDuo && tabMode === 'pair';
+  const soloRemarkRequired = !isPairMode && game.requireSoloRemark;
   const accentStyle = { '--game-accent': game.accentColor } as React.CSSProperties;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -55,10 +54,6 @@ export const EnqueuePanel: React.FC<EnqueuePanelProps> = ({
       setError('请先填写你的昵称');
       return;
     }
-    if (tabMode === 'duo' && !player2.trim()) {
-      setError('双人拼机请填写第二位玩家昵称（想找人拼机请选「单人求拼」）');
-      return;
-    }
     if (soloRemarkRequired && !remark.trim()) {
       setError('舞萌单人单刷必须填写额外备注（可点选下方快捷备注）');
       return;
@@ -67,14 +62,12 @@ export const EnqueuePanel: React.FC<EnqueuePanelProps> = ({
     setSubmitting(true);
     try {
       const res = await onEnqueue(game.id, {
-        playMode: tabMode === 'duo' ? 'duo' : 'solo',
-        seekingPair: tabMode === 'seek',
+        playMode: 'solo',
+        seekingPair: isPairMode,
         player1: player1.trim(),
-        player2: tabMode === 'duo' ? player2.trim() : undefined,
         remark: remark.trim(),
       });
       if (res.ok) {
-        setPlayer2('');
         setRemark('');
         setError('');
       } else {
@@ -105,37 +98,22 @@ export const EnqueuePanel: React.FC<EnqueuePanelProps> = ({
       <form className="enqueue-form" onSubmit={handleSubmit} noValidate>
         {game.supportsDuo && (
           <div className="field-group">
-            <span className="field-label">游玩人数模式</span>
-            <div className="segmented-control" data-cols="3" role="group" aria-label="游玩人数模式">
+            <span className="field-label">游玩模式</span>
+            <div className="segmented-control" role="group" aria-label="游玩模式">
               <button
                 type="button"
                 className="segment-btn"
-                aria-pressed={tabMode === 'duo'}
+                aria-pressed={tabMode === 'pair'}
                 onClick={() => {
-                  setTabMode('duo');
+                  setTabMode('pair');
                   setError('');
                 }}
               >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <Users size={14} />
-                  双人拼机
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                  <UserPlus size={15} />
+                  单人拼机
                 </span>
-                <small>两人同行</small>
-              </button>
-              <button
-                type="button"
-                className="segment-btn"
-                aria-pressed={tabMode === 'seek'}
-                onClick={() => {
-                  setTabMode('seek');
-                  setError('');
-                }}
-              >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <UserPlus size={14} />
-                  单人求拼
-                </span>
-                <small>自动组 2P</small>
+                <small>自动按顺位组 2P</small>
               </button>
               <button
                 type="button"
@@ -146,39 +124,30 @@ export const EnqueuePanel: React.FC<EnqueuePanelProps> = ({
                   setError('');
                 }}
               >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <User size={14} />
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                  <User size={15} />
                   单人单刷
                 </span>
-                <small>{game.requireSoloRemark ? '必填备注' : '不拼机'}</small>
+                <small>{game.requireSoloRemark ? '必填备注 · 不拼机' : '单人上机'}</small>
               </button>
             </div>
           </div>
         )}
 
-        {tabMode === 'seek' && game.supportsDuo && (
+        {isPairMode && (
           <div className="seeking-pair-hint">
             <UserPlus size={15} style={{ flexShrink: 0 }} />
             <span>
               {waitingPartnerName
-                ? `前方已有「${waitingPartnerName}」正在待拼机，提交后将按顺位自动组队！`
-                : '无需填单刷备注；后续有求拼玩家或 2P 单人退排时将按顺位自动组队。'}
-            </span>
-          </div>
-        )}
-
-        {tabMode === 'duo' && game.supportsDuo && waitingPartnerName && (
-          <div className="seeking-pair-hint">
-            <Users size={15} style={{ flexShrink: 0 }} />
-            <span>
-              队列前方已有「{waitingPartnerName}」待拼机：排卡后将按严格先后顺序自动与 1P 补齐双人组，2P 顺延为队尾待拼机。
+                ? `前方已有「${waitingPartnerName}」等待拼机，提交后将自动组成 2P！`
+                : '每人填自己昵称即可；两位拼机玩家入队会自动组成 2P。'}
             </span>
           </div>
         )}
 
         <div className="field-group">
           <label className="field-label" htmlFor="enqueue-p1">
-            <span>{tabMode === 'duo' ? '玩家 1 昵称（1P）' : '玩家昵称'}</span>
+            <span>玩家昵称</span>
             <span style={{ fontWeight: 500, color: 'var(--ink-muted)' }}>免登录 · 自动记住</span>
           </label>
           <input
@@ -196,27 +165,6 @@ export const EnqueuePanel: React.FC<EnqueuePanelProps> = ({
             aria-invalid={!!error && !player1.trim()}
           />
         </div>
-
-        {tabMode === 'duo' && game.supportsDuo && (
-          <div className="field-group">
-            <label className="field-label" htmlFor="enqueue-p2">
-              <span>玩家 2 昵称（2P 搭档）</span>
-            </label>
-            <input
-              id="enqueue-p2"
-              type="text"
-              className="text-input"
-              value={player2}
-              onChange={(e) => {
-                setPlayer2(e.target.value);
-                if (error) setError('');
-              }}
-              placeholder="输入拼机搭档昵称"
-              maxLength={20}
-              aria-invalid={!!error && !player2.trim()}
-            />
-          </div>
-        )}
 
         <div className="field-group">
           <label className="field-label" htmlFor="enqueue-remark">
@@ -238,8 +186,8 @@ export const EnqueuePanel: React.FC<EnqueuePanelProps> = ({
             placeholder={
               soloRemarkRequired
                 ? '如：单刷冲段、录手元、推指定谱面...'
-                : tabMode === 'seek'
-                  ? '可注明难度/偏好（如：紫谱随缘、欢迎萌新）'
+                : isPairMode
+                  ? '可留空，或注明难度偏好（如：紫谱随缘、欢迎萌新）'
                   : '可留空，或注明偏好机台 / 特殊说明'
             }
             maxLength={60}
@@ -277,18 +225,16 @@ export const EnqueuePanel: React.FC<EnqueuePanelProps> = ({
           className="btn btn-game form-submit-btn"
           disabled={submitting}
         >
-          {tabMode === 'seek' ? <UserPlus size={18} strokeWidth={2.1} /> : <PlusCircle size={18} strokeWidth={2.1} />}
+          {isPairMode ? <UserPlus size={18} strokeWidth={2.1} /> : <PlusCircle size={18} strokeWidth={2.1} />}
           {submitting
             ? '正在写入排卡槽...'
-            : tabMode === 'duo'
-              ? '双人拼机排卡'
-              : tabMode === 'seek'
-                ? waitingPartnerName
-                  ? `立即与 ${waitingPartnerName} 自动拼机`
-                  : '单人求拼机排卡'
-                : soloRemarkRequired
-                  ? '带备注单人排卡'
-                  : '立即插卡排队'}
+            : isPairMode
+              ? waitingPartnerName
+                ? `与 ${waitingPartnerName} 拼机排卡`
+                : '单人拼机排卡'
+              : soloRemarkRequired
+                ? '带备注单刷排卡'
+                : '立即插卡排队'}
         </button>
       </form>
 

@@ -224,7 +224,7 @@ export const QueueRail: React.FC<QueueRailProps> = ({
                               setEditSeeking(true);
                             }}
                           >
-                            单人求拼
+                            单人拼机
                           </button>
                           <button
                             type="button"
@@ -356,16 +356,16 @@ export const QueueRail: React.FC<QueueRailProps> = ({
                       </button>
                     )}
 
-                    {/* Convert explicit 1P 单刷 -> 单人求拼 (auto-pair in strict FIFO order) */}
+                    {/* Convert explicit 1P 单刷 -> 单人拼机 (auto-pair in strict FIFO order) */}
                     {canManage && !isDuo && !isSeeking && game.supportsDuo && (
                       <button
                         type="button"
                         className="btn btn-seeking btn-sm"
                         onClick={() => onConvertSoloToSeeking(entry.id)}
-                        title="放弃单刷，转为求拼机并按顺位自动组队（不会打乱队列顺序）"
+                        title="放弃单刷，改为单人拼机并按顺位自动组队（不会打乱队列顺序）"
                       >
                         <UserPlus size={13} />
-                        改求拼机
+                        改拼机
                       </button>
                     )}
 
