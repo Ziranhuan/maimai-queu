@@ -33,17 +33,29 @@ create table if not exists public.arcade_cabinets (
   status text not null default 'idle',
   current_entry_id text,
   current_players jsonb not null default '[]'::jsonb,
+  current_player_remarks jsonb not null default '[]'::jsonb,
+  current_player_client_tokens jsonb not null default '[]'::jsonb,
   current_play_mode text,
   current_remark text not null default '',
   started_at timestamptz,
   primary key (room_id, id)
 );
 
+-- Per-player metadata is aligned with current_players; [] means legacy fallback.
+alter table public.arcade_cabinets
+  add column if not exists current_player_remarks jsonb not null default '[]'::jsonb,
+  add column if not exists current_player_client_tokens jsonb not null default '[]'::jsonb;
+
 create table if not exists public.arcade_queue (
   id text primary key,
   room_id text not null default 'default',
   game_id text not null,
   players jsonb not null default '[]'::jsonb,
+  player_remarks jsonb not null default '[]'::jsonb,
+  player_client_tokens jsonb not null default '[]'::jsonb,
+  away boolean not null default false,
+  keep_together boolean not null default false,
+  player_order_keys jsonb not null default '[]'::jsonb,
   play_mode text not null default 'solo',
   seeking_pair boolean not null default false,
   remark text not null default '',
@@ -54,7 +66,14 @@ create table if not exists public.arcade_queue (
 );
 
 alter table public.arcade_queue
-  add column if not exists seeking_pair boolean not null default false;
+  add column if not exists seeking_pair boolean not null default false,
+  add column if not exists player_remarks jsonb not null default '[]'::jsonb,
+  add column if not exists player_client_tokens jsonb not null default '[]'::jsonb,
+  add column if not exists away boolean not null default false,
+  add column if not exists keep_together boolean not null default false,
+  add column if not exists player_order_keys jsonb not null default '[]'::jsonb;
+-- Do not backfill [] from the shared remark: the engine preserves legacy fallback,
+-- while new records keep each player's actual remark and client token separately.
 
 create table if not exists public.arcade_announcements (
   id text primary key,
@@ -62,11 +81,16 @@ create table if not exists public.arcade_announcements (
   game_id text not null,
   game_name text not null,
   cabinet_label text not null,
+  phase text not null default 'playing',
   players jsonb not null default '[]'::jsonb,
   play_mode text not null default 'solo',
   remark text not null default '',
   created_at timestamptz not null default now()
 );
+
+-- Existing announcements were emitted only after seating; preserve that interpretation.
+alter table public.arcade_announcements
+  add column if not exists phase text not null default 'playing';
 
 create index if not exists arcade_queue_room_game_position_idx
   on public.arcade_queue (room_id, game_id, position);
@@ -94,6 +118,20 @@ end $$;
 
 grant usage on schema public to anon, authenticated;
 
+-- Match the engine's trim -> NFKC -> lowercase -> whitespace-collapse nickname key.
+-- Use the ECMAScript whitespace set explicitly (including NBSP and BOM), not locale-dependent \s.
+create or replace function public.arcade_nickname_key(value text)
+returns text
+language sql
+immutable
+strict
+set search_path = public, pg_temp
+as $$
+  select btrim(regexp_replace(
+    lower(normalize(btrim(value, U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), NFKC)),
+    U&'[\0009-\000D\0020\00A0\1680\2000-\200A\2028\2029\202F\205F\3000\FEFF]+', ' ', 'g'));
+$$;
+
 -- Apply only changed rows, atomically. An optimistic before-image prevents stale clients
 -- from taking the same cabinet or overwriting another edit. Different games retain their rows.
 create or replace function public.arcade_apply_changes(p_room_id text, p_changes jsonb)
@@ -114,6 +152,7 @@ declare
   row_key text;
   key_column text;
   assignments text;
+  touched_games text[] := array[]::text[];
 begin
   if p_room_id is null or btrim(p_room_id) = '' or jsonb_typeof(p_changes) is distinct from 'array' then
     raise exception 'Invalid arcade mutation' using errcode = '22023';
@@ -140,6 +179,14 @@ begin
        or (after_row is not null and (after_row->>'room_id') is distinct from p_room_id)
        or (before_row is not null and after_row is not null and (before_row->>key_column) is distinct from (after_row->>key_column)) then
       raise exception 'Invalid arcade room or row key' using errcode = '22023';
+    end if;
+    if table_name = any(array['arcade_queue', 'arcade_cabinets']) then
+      if before_row->>'game_id' is not null then
+        touched_games := array_append(touched_games, before_row->>'game_id');
+      end if;
+      if after_row->>'game_id' is not null then
+        touched_games := array_append(touched_games, after_row->>'game_id');
+      end if;
     end if;
     current_row := null;
     canonical_before := null;
@@ -181,6 +228,28 @@ begin
       end if;
     end if;
   end loop;
+  -- Validate the FINAL state under the same room lock, so transfers/repacking may delete
+  -- duplicates before inserting survivors. Old duplicates in untouched games do not block repair.
+  -- Away players still reserve their nickname in arcade_queue: do not filter them out.
+  -- A calling cabinet mirrors an entry still in arcade_queue and must not be counted twice.
+  if exists (
+    with reserved_players as (
+      select q.game_id, public.arcade_nickname_key(player.value) as nickname_key
+      from public.arcade_queue q
+      cross join lateral jsonb_array_elements_text(q.players) as player(value)
+      where q.room_id = p_room_id and q.game_id = any(touched_games)
+      union all
+      select c.game_id, public.arcade_nickname_key(player.value) as nickname_key
+      from public.arcade_cabinets c
+      cross join lateral jsonb_array_elements_text(c.current_players) as player(value)
+      where c.room_id = p_room_id and c.game_id = any(touched_games) and c.status = 'playing'
+    )
+    select 1 from reserved_players
+    group by game_id, nickname_key
+    having count(*) > 1
+  ) then
+    raise exception 'ARCADE_DUPLICATE_PLAYER: nickname already queued or playing in this game' using errcode = '23505';
+  end if;
 end;
 $$;
 

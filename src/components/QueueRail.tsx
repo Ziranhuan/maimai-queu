@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
-  BellRing,
   Check,
   Clock,
   Edit3,
@@ -17,16 +16,19 @@ import {
 } from 'lucide-react';
 import type { CabinetState, EnqueueInput, GameConfig, QueueEntry } from '../types/queue';
 import { IcChipMark } from './GameEmblem';
+import { isAwayEntry } from '../lib/queueEngine';
+import { AwayPlayerChoices } from './CabinetBay';
 
 interface QueueRailProps {
   game: GameConfig;
   entries: QueueEntry[];
-  idleCabinets: CabinetState[];
+  cabinets: CabinetState[];
   clientToken: string;
   rememberedNickname: string;
   isAdmin: boolean;
-  onSeatEntry: (cabinetId: string, entryId: string) => void;
-  onDefer: (entryId: string) => void;
+  onSeatEntry: (cabinetId: string, entryId: string) => Promise<unknown>;
+  onDefer: (entryId: string, target?: 0 | 1 | 'all') => Promise<unknown>;
+  onResume: (entryId: string) => Promise<unknown>;
   onMove: (entryId: string, direction: 'up' | 'down') => void;
   onRemove: (entryId: string) => void;
   onLeaveDuoPlayer: (entryId: string, playerIndex: 0 | 1) => void;
@@ -45,12 +47,13 @@ function formatWaitMinutes(createdAt: string): string {
 export const QueueRail: React.FC<QueueRailProps> = ({
   game,
   entries,
-  idleCabinets,
+  cabinets,
   clientToken,
   rememberedNickname,
   isAdmin,
   onSeatEntry,
   onDefer,
+  onResume,
   onMove,
   onRemove,
   onLeaveDuoPlayer,
@@ -66,16 +69,42 @@ export const QueueRail: React.FC<QueueRailProps> = ({
   const [editSeeking, setEditSeeking] = useState(false);
   const [editRemark, setEditRemark] = useState('');
   const [editError, setEditError] = useState('');
+  const [busyEntryId, setBusyEntryId] = useState<string | null>(null);
+  const busyRef = useRef(false);
+  const [actionError, setActionError] = useState<{ entryId: string; text: string } | null>(null);
 
   // Inline drawer states (no heavy modals for quick arcade etiquette actions)
   const [leavingDuoId, setLeavingDuoId] = useState<string | null>(null);
+  const [awayChoiceId, setAwayChoiceId] = useState<string | null>(null);
   const [joiningPairId, setJoiningPairId] = useState<string | null>(null);
   const [joinPartnerName, setJoinPartnerName] = useState('');
   const [joinError, setJoinError] = useState('');
 
   const accentStyle = { '--game-accent': game.accentColor } as React.CSSProperties;
+  const readyEntries = entries.filter((entry) => !isAwayEntry(entry));
+  const awayEntries = entries.filter(isAwayEntry);
+  const awayCount = awayEntries.reduce((total, entry) => total + entry.players.length, 0);
+  const boundEntryIds = new Set(cabinets.filter((cab) => cab.status !== 'idle').map((cab) => cab.currentEntryId));
+  const firstUnboundEntryId = readyEntries.find((entry) => !boundEntryIds.has(entry.id))?.id;
+  const firstIdleCab = cabinets.find((cab) => cab.status === 'idle');
+
+  const runEntryAction = async (entryId: string, action: () => Promise<unknown>) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusyEntryId(entryId);
+    setActionError(null);
+    try {
+      await action();
+    } catch {
+      setActionError({ entryId, text: '操作未完成，请检查当前排卡状态后重试。' });
+    } finally {
+      busyRef.current = false;
+      setBusyEntryId(null);
+    }
+  };
 
   const beginEdit = (entry: QueueEntry) => {
+    setAwayChoiceId(null);
     setLeavingDuoId(null);
     setJoiningPairId(null);
     setEditingId(entry.id);
@@ -104,6 +133,7 @@ export const QueueRail: React.FC<QueueRailProps> = ({
   };
 
   const openJoinPair = (entryId: string) => {
+    setAwayChoiceId(null);
     setLeavingDuoId(null);
     setEditingId(null);
     setJoiningPairId(entryId);
@@ -130,7 +160,8 @@ export const QueueRail: React.FC<QueueRailProps> = ({
       <div className="rail-header-strip">
         <div className="rail-track-label">
           <span>{game.cabinetCount > 1 ? '共享排卡轨道（多台合排）' : '排卡队列轨道'}</span>
-          <span className="rail-count-pill tabular-nums">{entries.length} 组等待</span>
+          <span className="rail-count-pill tabular-nums">{readyEntries.length} 组等待</span>
+          {awayCount > 0 && <span className="rail-count-pill rail-away-count tabular-nums">{awayCount} 人暂离</span>}
         </div>
 
         {isAdmin && entries.length > 0 && (
@@ -150,21 +181,24 @@ export const QueueRail: React.FC<QueueRailProps> = ({
       </div>
 
       {/* Recessed Frosted-Acrylic Card Rail Channel */}
-      {entries.length === 0 ? (
+      {readyEntries.length === 0 ? (
         <div className="rail-empty-state">
-          <h3 className="rail-empty-title">排卡轨道目前空着</h3>
+          <h3 className="rail-empty-title">{awayCount > 0 ? '当前玩家全部暂离' : '排卡轨道目前空着'}</h3>
           <p className="rail-empty-desc">
-            {game.supportsDuo
+            {awayCount > 0 ? '暂离玩家不会被叫号。回到机台旁后，请在暂离名单点击「我回来了」，恢复原顺位但不抢占已呼叫或游玩机位。' : game.supportsDuo
               ? '填入昵称即可插卡排队；两台舞萌共用此轨道，支持双人拼机、单人求拼与单人退排自动重拼。'
               : '填入你的昵称即可排卡，系统会记住昵称并在轮到你时同步在大屏播报。'}
           </p>
         </div>
       ) : (
         <div className="acrylic-rail-channel" role="list">
-          {entries.map((entry, idx) => {
+          {readyEntries.map((entry, idx) => {
             const isHead = idx === 0;
-            const isLast = idx === entries.length - 1;
-            const isMine = entry.clientToken === clientToken;
+            const isLast = idx === readyEntries.length - 1;
+            const hasPlayerTokens = entry.playerClientTokens?.some((token) => Boolean(token));
+            const isMine = hasPlayerTokens
+              ? Boolean(clientToken && entry.playerClientTokens?.includes(clientToken))
+              : entry.clientToken === clientToken;
             const isMyNameInCard = Boolean(rememberedNickname && entry.players.includes(rememberedNickname));
             const canManage = isMine || isAdmin || isMyNameInCard;
             const isDuo = entry.playMode === 'duo' && entry.players.length >= 2;
@@ -172,17 +206,19 @@ export const QueueRail: React.FC<QueueRailProps> = ({
             const isEditing = editingId === entry.id;
             const isLeavingDuo = leavingDuoId === entry.id;
             const isJoiningPair = joiningPairId === entry.id;
-            const firstIdleCab = idleCabinets[0];
-            const slotLabel = String(idx + 1).padStart(2, '0');
+            const callingCab = cabinets.find((cab) => cab.status === 'calling' && cab.currentEntryId === entry.id);
+            const targetCab = callingCab ?? (entry.id === firstUnboundEntryId ? firstIdleCab : undefined);
+            const isNext = Boolean(targetCab);
+            const slotLabel = String(entry.position).padStart(2, '0');
 
             // Find the first following movable player (duo or seeking-pair; strictly skipping solo grinders) for preview hint
             const nextFillEntry = isDuo
-              ? entries
+              ? readyEntries
                   .slice(idx + 1)
-                  .find((other) => other.playMode === 'duo' || other.seekingPair === true)
+                  .find((other) => !other.keepTogether && (other.playMode === 'duo' || other.seekingPair === true))
               : undefined;
             const earlierSeekingEntry = isDuo
-              ? entries.slice(0, idx).find((other) => other.seekingPair === true)
+              ? readyEntries.slice(0, idx).find((other) => other.seekingPair === true)
               : undefined;
 
             return (
@@ -190,13 +226,15 @@ export const QueueRail: React.FC<QueueRailProps> = ({
                 key={entry.id}
                 role="listitem"
                 className="pvc-queue-card"
-                data-head={isHead}
+                data-head={isNext}
+                data-calling={Boolean(callingCab)}
                 data-mine={isMine}
+                aria-busy={busyEntryId === entry.id}
               >
                 {/* Integrated Left Etched Slot Index + IC Contact Pad */}
                 <div className="pvc-card-stub tabular-nums">
                   <span className="pvc-slot-num">#{slotLabel}</span>
-                  <span className="pvc-slot-tag">{isHead ? 'NEXT' : 'WAIT'}</span>
+                  <span className="pvc-slot-tag">{isNext ? 'NEXT' : 'WAIT'}</span>
                   <IcChipMark className="pvc-ic-chip" />
                 </div>
 
@@ -241,7 +279,7 @@ export const QueueRail: React.FC<QueueRailProps> = ({
                       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                         <input
                           className="text-input"
-                          style={{ flex: 1, minHeight: '36px' }}
+                          style={{ flex: 1, minHeight: '44px' }}
                           value={editP1}
                           onChange={(e) => setEditP1(e.target.value)}
                           placeholder="玩家 1 昵称"
@@ -250,7 +288,7 @@ export const QueueRail: React.FC<QueueRailProps> = ({
                         {editMode === 'duo' && (
                           <input
                             className="text-input"
-                            style={{ flex: 1, minHeight: '36px' }}
+                            style={{ flex: 1, minHeight: '44px' }}
                             value={editP2}
                             onChange={(e) => setEditP2(e.target.value)}
                             placeholder="玩家 2 昵称"
@@ -260,7 +298,7 @@ export const QueueRail: React.FC<QueueRailProps> = ({
                       </div>
                       <input
                         className="text-input"
-                        style={{ minHeight: '36px' }}
+                        style={{ minHeight: '44px' }}
                         value={editRemark}
                         onChange={(e) => setEditRemark(e.target.value)}
                         placeholder={
@@ -272,7 +310,7 @@ export const QueueRail: React.FC<QueueRailProps> = ({
                       />
                       {editError && <div className="form-error-banner">{editError}</div>}
                       <div style={{ display: 'flex', gap: '6px' }}>
-                        <button type="button" className="btn btn-primary btn-sm" onClick={() => saveEdit(entry.id)}>
+                        <button type="button" className="btn btn-primary btn-sm" disabled={busyEntryId !== null} onClick={() => void runEntryAction(entry.id, () => saveEdit(entry.id))}>
                           <Check size={13} />
                           保存
                         </button>
@@ -312,6 +350,12 @@ export const QueueRail: React.FC<QueueRailProps> = ({
                           </span>
                         )}
 
+                        {isNext && (
+                          <span className="mode-tag" data-mode="calling">
+                            {callingCab ? `待确认 · ${callingCab.label}` : targetCab ? `待确认上机 · ${targetCab.label}` : '下一组 · 等待空闲机位'}
+                          </span>
+                        )}
+
                         {isMine && (
                           <span className="mode-tag" data-mode="mine">
                             我的排卡
@@ -320,7 +364,7 @@ export const QueueRail: React.FC<QueueRailProps> = ({
 
                         {entry.deferredCount > 0 && (
                           <span className="mode-tag" data-mode="deferred">
-                            已顺延 {entry.deferredCount} 次
+                            曾暂离 {entry.deferredCount} 次
                           </span>
                         )}
                       </div>
@@ -348,6 +392,7 @@ export const QueueRail: React.FC<QueueRailProps> = ({
                       <button
                         type="button"
                         className="btn btn-seeking btn-sm"
+                        disabled={busyEntryId !== null}
                         onClick={() => openJoinPair(entry.id)}
                         title={`加入与 ${entry.players[0]} 拼成双人组合`}
                       >
@@ -361,6 +406,7 @@ export const QueueRail: React.FC<QueueRailProps> = ({
                       <button
                         type="button"
                         className="btn btn-seeking btn-sm"
+                        disabled={busyEntryId !== null}
                         onClick={() => onConvertSoloToSeeking(entry.id)}
                         title="放弃单刷，改为单人拼机并按顺位自动组队（不会打乱队列顺序）"
                       >
@@ -369,36 +415,43 @@ export const QueueRail: React.FC<QueueRailProps> = ({
                       </button>
                     )}
 
-                    {firstIdleCab && (isHead || isAdmin) && (
+                    {targetCab && (
                       <button
                         type="button"
                         className="btn btn-game btn-sm"
-                        onClick={() => onSeatEntry(firstIdleCab.id, entry.id)}
-                        title={`安排到 ${firstIdleCab.label}`}
+                        disabled={busyEntryId !== null}
+                        onClick={() => void runEntryAction(entry.id, () => onSeatEntry(targetCab.id, entry.id))}
+                        title={`确认 ${entry.players.join(' & ')} 已到场，在 ${targetCab.label} 上机并开始计时`}
                       >
-                        <BellRing size={13} />
-                        上{firstIdleCab.label}
+                        <Check size={13} />
+                        确认上机
                       </button>
                     )}
 
-                    {!isLast && (
-                      <button
-                        type="button"
-                        className="btn btn-soft btn-sm"
-                        onClick={() => onDefer(entry.id)}
-                        title="人暂时不在？往后顺延一位，不踢出队列"
-                      >
-                        <SkipForward size={13} />
-                        暂离顺延
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      className="btn btn-soft btn-sm"
+                      disabled={busyEntryId !== null}
+                      onClick={() => {
+                        if (busyRef.current) return;
+                        if (isDuo) {
+                          setEditingId(null); setLeavingDuoId(null); setJoiningPairId(null);
+                          setAwayChoiceId(awayChoiceId === entry.id ? null : entry.id);
+                        } else void runEntryAction(entry.id, () => onDefer(entry.id, 'all'));
+                      }}
+                      aria-expanded={isDuo ? awayChoiceId === entry.id : undefined}
+                      title="暂离者保留原顺位，手动回来前不再叫号；留下的人按原顺位自动拼机"
+                    >
+                      <SkipForward size={13} />
+                      暂离
+                    </button>
 
                     {isAdmin && (
                       <>
                         <button
                           type="button"
                           className="btn btn-soft btn-sm"
-                          disabled={isHead}
+                          disabled={isHead || busyEntryId !== null}
                           onClick={() => onMove(entry.id, 'up')}
                           aria-label="上移一位"
                           title="上移一位"
@@ -408,7 +461,7 @@ export const QueueRail: React.FC<QueueRailProps> = ({
                         <button
                           type="button"
                           className="btn btn-soft btn-sm"
-                          disabled={isLast}
+                          disabled={isLast || busyEntryId !== null}
                           onClick={() => onMove(entry.id, 'down')}
                           aria-label="下移一位"
                           title="下移一位"
@@ -418,7 +471,8 @@ export const QueueRail: React.FC<QueueRailProps> = ({
                         <button
                           type="button"
                           className="btn btn-soft btn-sm"
-                          onClick={() => beginEdit(entry)}
+                          disabled={busyEntryId !== null}
+                        onClick={() => beginEdit(entry)}
                           aria-label="编辑排卡"
                           title="编辑排卡"
                         >
@@ -433,6 +487,8 @@ export const QueueRail: React.FC<QueueRailProps> = ({
                         type="button"
                         className="btn btn-danger btn-sm"
                         onClick={() => {
+                          if (busyRef.current) return;
+                          setAwayChoiceId(null);
                           setJoiningPairId(null);
                           setLeavingDuoId(isLeavingDuo ? null : entry.id);
                         }}
@@ -445,6 +501,7 @@ export const QueueRail: React.FC<QueueRailProps> = ({
                       <button
                         type="button"
                         className="btn btn-danger btn-sm"
+                        disabled={busyEntryId !== null}
                         onClick={() => onRemove(entry.id)}
                         aria-label={isAdmin ? '删除排卡' : '取消我的排卡'}
                         title={isAdmin ? '管理员移除排卡' : '取消自己的排卡'}
@@ -455,6 +512,15 @@ export const QueueRail: React.FC<QueueRailProps> = ({
                     ) : null}
                   </div>
                 )}
+
+                {actionError?.entryId === entry.id && (
+                  <div className="card-inline-drawer form-error-banner" role="alert">{actionError.text}</div>
+                )}
+
+                {awayChoiceId === entry.id && isDuo && <AwayPlayerChoices players={entry.players} busy={busyEntryId !== null} onCancel={() => setAwayChoiceId(null)} onSelect={(target) => void runEntryAction(entry.id, async () => {
+                  await onDefer(entry.id, target);
+                  setAwayChoiceId(null);
+                })} />}
 
                 {/* Inline Single-Player Leave Drawer for 2P Duo Cards */}
                 {isLeavingDuo && isDuo && (
@@ -520,7 +586,7 @@ export const QueueRail: React.FC<QueueRailProps> = ({
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                       <input
                         className="text-input"
-                        style={{ width: '160px', minHeight: '32px', padding: '5px 10px' }}
+                        style={{ width: '160px', minHeight: '44px', padding: '5px 10px' }}
                         value={joinPartnerName}
                         onChange={(e) => {
                           setJoinPartnerName(e.target.value);
@@ -532,14 +598,14 @@ export const QueueRail: React.FC<QueueRailProps> = ({
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') {
                             e.preventDefault();
-                            void submitJoinPair(entry.id);
+                            void runEntryAction(entry.id, () => submitJoinPair(entry.id));
                           }
                         }}
                       />
                       <button
                         type="button"
                         className="btn btn-primary btn-sm"
-                        onClick={() => void submitJoinPair(entry.id)}
+                        disabled={busyEntryId !== null} onClick={() => void runEntryAction(entry.id, () => submitJoinPair(entry.id))}
                       >
                         <Check size={13} />
                         确认拼机
@@ -562,6 +628,33 @@ export const QueueRail: React.FC<QueueRailProps> = ({
               </div>
             );
           })}
+        </div>
+      )}
+      {awayEntries.length > 0 && (
+        <div className="rail-away-section">
+          <h3 className="rail-away-heading">暂离名单 · 手动回来前不叫号</h3>
+          <div className="acrylic-rail-channel" role="list" aria-label="暂离玩家">
+            {awayEntries.map((entry) => {
+              const hasTokens = entry.playerClientTokens?.some(Boolean);
+              const isMine = hasTokens ? Boolean(clientToken && entry.playerClientTokens?.includes(clientToken)) : Boolean(clientToken && entry.clientToken === clientToken);
+              const canResume = isAdmin || isMine || Boolean(rememberedNickname && entry.players.includes(rememberedNickname));
+              return (
+                <div key={entry.id} role="listitem" className="pvc-queue-card" data-away="true" data-mine={isMine} aria-busy={busyEntryId === entry.id}>
+                  <div className="pvc-card-stub tabular-nums"><span className="pvc-slot-num">#{String(entry.position).padStart(2, '0')}</span><span className="pvc-slot-tag">AWAY</span></div>
+                  <div className="pvc-card-body">
+                    <span className="pvc-player-name">{entry.players.join(' & ')}</span>
+                    <span className="mode-tag" data-mode="away">暂离 · 不叫号 · 保留原顺位</span>
+                    {entry.remark && <span className="remark-ribbon-note"><StickyNote size={12} />{entry.remark}</span>}
+                  </div>
+                  <div className="pvc-card-actions">
+                    {canResume ? <button type="button" className="btn btn-soft btn-sm" disabled={busyEntryId !== null} onClick={() => void runEntryAction(entry.id, () => onResume(entry.id))} title="恢复原顺位，不抢占已呼叫或游玩机位"><Check size={13} />我回来了</button>
+                      : <span className="card-inline-drawer-hint">仅本人或管理员可恢复排卡</span>}
+                  </div>
+                  {actionError?.entryId === entry.id && <div className="card-inline-drawer form-error-banner" role="alert">{actionError.text}</div>}
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </section>

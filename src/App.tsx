@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useQueueSystem } from './hooks/useQueueSystem';
-import { getGameCabinets, getGameQueue } from './lib/queueEngine';
+import { getGameCabinets, getGameQueue, getNextCabinetEntry, getAvailableGameQueue, getAwayGameQueue } from './lib/queueEngine';
 import type { GameConfig } from './types/queue';
 import { CabinetBay } from './components/CabinetBay';
 import { QueueRail } from './components/QueueRail';
@@ -131,8 +131,9 @@ export const App: React.FC = () => {
   const activeGame = sortedGames.find((g) => g.id === selectedGameId) ?? sortedGames[0];
   const activeCabinets = activeGame ? getGameCabinets(snapshot, activeGame.id) : [];
   const activeQueue = activeGame ? getGameQueue(snapshot, activeGame.id) : [];
-  const idleCabinets = activeCabinets.filter((c) => c.status === 'idle');
-  const waitingPartnerName = activeQueue.find((e) => e.seekingPair === true)?.players[0];
+  const availableQueue = activeGame ? getAvailableGameQueue(snapshot, activeGame.id) : [];
+  const waitingPartnerName = availableQueue.find((entry) => entry.seekingPair === true
+    && !activeCabinets.some((cabinet) => cabinet.status === 'calling' && cabinet.currentEntryId === entry.id))?.players[0];
 
   if (view === 'board') {
     return (
@@ -287,7 +288,8 @@ export const App: React.FC = () => {
             {/* Flush Connected Rack-Edge Game Index Tabs (Zero Kickers, Zero Detached Cards) */}
             <div className="game-strip" role="tablist" aria-label="选择游戏">
               {sortedGames.map((g) => {
-                const gQueue = getGameQueue(snapshot, g.id);
+                const gQueue = getAvailableGameQueue(snapshot, g.id);
+                const gAwayCount = getAwayGameQueue(snapshot, g.id).reduce((count, entry) => count + entry.players.length, 0);
                 const gCabs = getGameCabinets(snapshot, g.id);
                 const playingCount = gCabs.filter((c) => c.status === 'playing').length;
                 const isSelected = g.id === activeGame.id;
@@ -316,7 +318,7 @@ export const App: React.FC = () => {
                         </span>
                       </div>
                     </div>
-                    <span className="game-queue-badge tabular-nums" title="当前排队组数">
+                    <span className="game-queue-badge tabular-nums" title={`可叫号 ${gQueue.length} 组 · 暂离 ${gAwayCount} 人`}>
                       {gQueue.length}
                     </span>
                   </button>
@@ -356,11 +358,16 @@ export const App: React.FC = () => {
                       key={cab.id}
                       game={activeGame}
                       cabinet={cab}
-                      nextEntry={activeQueue[0]}
+                      nextEntry={getNextCabinetEntry(snapshot, cab.id)}
                       isAdmin={isAdmin}
-                      onCallNext={(cabId) => void actions.callNext(cabId)}
-                      onFinish={(cabId) => void actions.finish(cabId, true)}
-                      onFinishAndRequeue={(cabId) => void actions.finishAndRequeue(cabId, true)}
+                      clientToken={clientToken}
+                      rememberedNickname={rememberedNickname}
+                      onCallNext={actions.callNext}
+                      onConfirm={actions.seatEntry}
+                      onDefer={actions.defer}
+                      onFinishPlayer={actions.finishPlayer}
+                      onFinish={(cabId) => actions.finish(cabId, true)}
+                      onFinishAndRequeue={(cabId) => actions.finishAndRequeue(cabId, true)}
                     />
                   ))}
                 </div>
@@ -368,12 +375,13 @@ export const App: React.FC = () => {
                 <QueueRail
                   game={activeGame}
                   entries={activeQueue}
-                  idleCabinets={idleCabinets}
+                  cabinets={activeCabinets}
                   clientToken={clientToken}
                   rememberedNickname={rememberedNickname}
                   isAdmin={isAdmin}
-                  onSeatEntry={(cabId, entryId) => void actions.seatEntry(cabId, entryId)}
-                  onDefer={(entryId) => void actions.defer(entryId)}
+                  onSeatEntry={actions.seatEntry}
+                    onResume={actions.resume}
+                  onDefer={actions.defer}
                   onMove={(entryId, dir) => void actions.move(entryId, dir)}
                   onRemove={(entryId) => void actions.remove(entryId)}
                   onLeaveDuoPlayer={(entryId, playerIndex) => void actions.leaveDuoPlayer(entryId, playerIndex)}
@@ -386,7 +394,7 @@ export const App: React.FC = () => {
 
               <EnqueuePanel
                 game={activeGame}
-                queueLength={activeQueue.length}
+                queueLength={availableQueue.length}
                 waitingPartnerName={waitingPartnerName}
                 rememberedNickname={rememberedNickname}
                 onEnqueue={actions.enqueue}

@@ -672,6 +672,37 @@ button {
   min-width: 118px;
 }
 
+/* One full-width renewal action above explicitly named individual departures. */
+.cabinet-actions.cabinet-finish-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cabinet-finish-actions > .cabinet-requeue-action {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+
+.cabinet-player-finish-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cabinet-player-finish-row[data-count='1'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cabinet-player-finish-row > .btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 /* Distinct Semantic Badges: 2P Rose vs 1P Cool Slate vs Pinned Sticky Note vs Rust Deferral */
 .mode-tag {
   display: inline-flex;
@@ -1822,6 +1853,178 @@ button {
   .tv-player-big {
     font-size: 2rem;
   }
+}
+
+/* Confirmation and audio feedback stay inline with the existing rack / TV palette. */
+.cabinet-dock[data-status='calling'] {
+  border-color: var(--status-note-border);
+}
+
+.status-chip[data-tone='calling'],
+.mode-tag[data-mode='calling'] {
+  background: var(--status-note-bg);
+  color: var(--status-note);
+}
+
+.next-confirm-hint,
+.cabinet-action-error {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.cabinet-action-error {
+  padding: 8px 16px;
+  color: var(--status-danger);
+}
+
+.cabinet-id-group,
+.cabinet-id-group > div:last-child,
+.tv-title-wrap,
+.tv-title-wrap > div:last-child,
+.tv-callout-main {
+  min-width: 0;
+}
+
+.player-names-display > span,
+.pvc-player-name,
+.cabinet-next-name,
+.remark-ribbon-note,
+.tv-player-big,
+.tv-queue-name,
+.tv-cab-cell,
+.tv-callout-main > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.status-chip,
+.tv-cab-status,
+.tv-queue-pos,
+.remark-ribbon-note > svg {
+  flex-shrink: 0;
+}
+
+.rail-header-strip,
+.rail-track-label,
+.tv-cab-label-row,
+.tv-cab-label-row > div {
+  flex-wrap: wrap;
+}
+
+.tv-audio-status {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--tv-ink-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.tv-audio-status[data-tone='success'] { color: #dcfff2; }
+.tv-audio-status[data-tone='error'] { color: #ffe078; }
+
+.tv-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tv-cab-status {
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--tv-ink-secondary);
+}
+
+.tv-cab-status[data-status='playing'] {
+  background: rgba(16, 158, 104, 0.22);
+  color: #5ef2b6;
+}
+
+.tv-cab-status[data-status='calling'] {
+  background: rgba(243, 196, 36, 0.18);
+  color: #ffe078;
+}
+
+.tv-next-hint {
+  margin: 0;
+  color: #ffe078;
+  font-size: var(--text-sm);
+}
+
+.tv-queue-person {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.tv-queue-binding {
+  color: #ffe078;
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.rail-away-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rail-away-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.pvc-queue-card[data-away='true'] { background: var(--bg-surface-subtle); }
+.mode-tag[data-mode='away'],
+.rail-away-count { background: var(--status-warn-bg); color: var(--status-warn); }
+.away-player-choices { flex-basis: 100%; }
+.away-player-choices p { margin: 0; }
+.away-choice-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.tv-away-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--tv-line);
+  font-size: var(--text-sm);
+  color: var(--tv-ink-secondary);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1080px) and (min-width: 721px) {
+  .pvc-queue-card { grid-template-columns: 74px minmax(0, 1fr); }
+  .pvc-card-actions { grid-column: 2; justify-content: flex-start; }
+}
+
+@media (pointer: coarse), (max-width: 720px) {
+  .app-shell .btn,
+  .nav-tab,
+  .game-tab-card,
+  .tv-btn,
+  .toast-item > button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+@media (max-width: 720px) {
+  .tv-topbar { padding: 12px 14px; gap: 12px; }
+  .tv-callout-ribbon { padding: 14px; align-items: flex-start; flex-wrap: wrap; }
+  .tv-cab-columns { grid-template-columns: minmax(0, 1fr); }
+  .tv-controls { width: 100%; }
+  .tv-clock { width: 100%; }
+  .tv-cab-cell { padding: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

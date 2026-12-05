@@ -19,18 +19,31 @@ export interface CabinetState {
   gameId: string;
   cabinetNumber: number;
   label: string;
-  status: 'idle' | 'playing';
+  status: 'idle' | 'calling' | 'playing';
   currentEntryId: string | null;
   currentPlayers: string[];
   currentPlayMode: PlayMode | null;
   currentRemark: string;
+  currentPlayerRemarks?: string[];
+  currentPlayerClientTokens?: string[];
   startedAt: string | null;
+}
+
+export interface CabinetActor {
+  clientToken: string;
+  nickname?: string;
+  isAdmin?: boolean;
 }
 
 export interface QueueEntry {
   id: string;
   gameId: string;
   players: string[];
+  playerRemarks?: string[];
+  playerClientTokens?: string[];
+  playerOrderKeys?: string[];
+  away?: boolean;
+  keepTogether?: boolean;
   playMode: PlayMode;
   seekingPair?: boolean;
   remark: string;
@@ -45,6 +58,7 @@ export interface AnnouncementEvent {
   gameId: string;
   gameName: string;
   cabinetLabel: string;
+  phase?: 'calling' | 'playing';
   players: string[];
   playMode: PlayMode;
   remark: string;
@@ -85,6 +99,7 @@ export interface EnqueueInput {
   player1: string;
   player2?: string;
   remark?: string;
+  playerRemarks?: string[];
 }
 
 export interface GameUpsertInput {

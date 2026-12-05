@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   BellRing,
@@ -17,8 +17,9 @@ import type {
   ArcadeSnapshot,
   SyncStatus,
 } from '../types/queue';
-import { getGameCabinets, getGameQueue } from '../lib/queueEngine';
-import { announceCallout, playTestAnnouncement, unlockAudio } from '../lib/speech';
+import { getGameCabinets, getAvailableGameQueue, getAwayGameQueue, getNextCabinetEntry } from '../lib/queueEngine';
+import { announceCallout, playTestAnnouncement } from '../lib/speech';
+import type { AnnouncementPlaybackResult as PlaybackResult } from '../lib/speech';
 import { GameEmblem } from './GameEmblem';
 
 interface BigScreenViewProps {
@@ -29,6 +30,24 @@ interface BigScreenViewProps {
   onDismissAnnouncement: () => void;
   onExit: () => void;
   onOpenQr: () => void;
+}
+
+type AudioFeedback = { tone: 'info' | 'success' | 'error'; text: string };
+
+function voiceFailureMessage(result: PlaybackResult): string {
+  const prefix = result.chime ? '提示音已播放，但中文语音未成功，语音仍未开启。' : '中文语音未能播放，语音仍未开启。';
+  switch (result.voiceError) {
+    case 'unsupported':
+      return '此浏览器不支持语音播报。请用系统 Safari 或 Chrome 打开，并在系统设置中启用中文语音（TTS），再点击测试。';
+    case 'not-allowed':
+      return `${prefix}请直接点击「测试叫号」重试；若仍受浏览器限制，请用系统 Safari 或 Chrome 打开。`;
+    case 'voice-unavailable':
+      return `${prefix}请在系统设置中安装或启用中文语音（TTS），然后再次测试。`;
+    case 'timeout':
+      return `${prefix}语音响应超时，请检查设备媒体音量和系统中文语音（TTS），再点击测试重试。`;
+    default:
+      return `${prefix}请检查媒体音量和系统中文语音（TTS），或用系统 Safari / Chrome 打开后再次测试。`;
+  }
 }
 
 function formatTvElapsed(startedAt: string | null, nowMs: number): string {
@@ -51,7 +70,48 @@ export const BigScreenView: React.FC<BigScreenViewProps> = ({
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [voiceEnabled, setVoiceEnabled] = useState(snapshot.settings.voiceEnabledByDefault);
   const [audioUnlocked, setAudioUnlocked] = useState(false);
+  const [audioBusy, setAudioBusy] = useState(false);
+  const [audioFeedback, setAudioFeedback] = useState<AudioFeedback>({
+    tone: 'info', text: '本页尚未开启语音。点击开启或测试叫号，中文语音成功后才会自动播报。',
+  });
+  const pendingAudioRef = useRef(0);
+  const mountedRef = useRef(true);
+  const seenAnnouncementRef = useRef<string | null>(latestAnnouncement?.id ?? null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const isVoiceActive = voiceEnabled && audioUnlocked;
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
+
+  const observePlayback = useCallback((playback: Promise<PlaybackResult>, isTest: boolean) => {
+    pendingAudioRef.current += 1;
+    setAudioBusy(true);
+    const handleResult = (result: PlaybackResult) => {
+      if (!mountedRef.current) return;
+      if (!result.voice) {
+        setAudioUnlocked(false);
+        setVoiceEnabled(false);
+        setAudioFeedback({ tone: 'error', text: voiceFailureMessage(result) });
+        return;
+      }
+      setAudioUnlocked(true);
+      setVoiceEnabled(true);
+      if (isTest || !result.chime) {
+        setAudioFeedback({
+          tone: 'success',
+          text: result.chime
+            ? '中文语音测试成功，已开启自动叫号播报。'
+            : '中文语音播放成功，已开启自动播报；提示音未播放，可检查设备媒体音量。',
+        });
+      }
+    };
+    void playback.then(handleResult, () => handleResult({ voice: false, chime: false, voiceError: 'failed' })).finally(() => {
+      pendingAudioRef.current = Math.max(0, pendingAudioRef.current - 1);
+      if (mountedRef.current) setAudioBusy(pendingAudioRef.current > 0);
+    });
+  }, []);
 
   // Live clock + live cabinet timers (1s cadence)
   useEffect(() => {
@@ -66,19 +126,41 @@ export const BigScreenView: React.FC<BigScreenViewProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!latestAnnouncement || !voiceEnabled) return;
-    void announceCallout(latestAnnouncement, { playChime: true, speakVoice: true });
-    const timer = window.setTimeout(() => {
-      onDismissAnnouncement();
-    }, 14000);
-    return () => window.clearTimeout(timer);
-  }, [latestAnnouncement, voiceEnabled, onDismissAnnouncement]);
+    if (!latestAnnouncement || seenAnnouncementRef.current === latestAnnouncement.id) return;
+    // Consume visual events even while muted. Enabling audio must not replay an old callout.
+    seenAnnouncementRef.current = latestAnnouncement.id;
+    if (!isVoiceActive) return;
+    observePlayback(announceCallout(latestAnnouncement, { playChime: true, speakVoice: true }), false);
+  }, [latestAnnouncement, isVoiceActive, observePlayback]);
 
-  const handleUnlockAudio = async () => {
-    await unlockAudio();
-    setAudioUnlocked(true);
-    setVoiceEnabled(true);
-    await playTestAnnouncement();
+  useEffect(() => {
+    if (!latestAnnouncement) return;
+    const timer = window.setTimeout(onDismissAnnouncement, 14000);
+    return () => window.clearTimeout(timer);
+  }, [latestAnnouncement, onDismissAnnouncement]);
+
+  const handleTestAudio = () => {
+    if (pendingAudioRef.current > 0) return;
+    if (latestAnnouncement) seenAnnouncementRef.current = latestAnnouncement.id;
+    setAudioFeedback({ tone: 'info', text: '正在播放中文语音测试，请稍候；只有语音成功才会开启自动播报。' });
+    try {
+      // SpeechSynthesis must be called synchronously within this click, before any await.
+      const playback = playTestAnnouncement();
+      observePlayback(playback, true);
+    } catch {
+      observePlayback(Promise.resolve({ voice: false, chime: false, voiceError: 'failed' }), true);
+    }
+  };
+
+  const handleToggleVoice = () => {
+    if (pendingAudioRef.current > 0) return;
+    if (!isVoiceActive) {
+      handleTestAudio();
+      return;
+    }
+    setVoiceEnabled(false);
+    setAudioUnlocked(false);
+    setAudioFeedback({ tone: 'info', text: '语音播报已关闭。点击开启或测试叫号，可重新验证中文语音。' });
   };
 
   const toggleFullscreen = async () => {
@@ -97,14 +179,7 @@ export const BigScreenView: React.FC<BigScreenViewProps> = ({
   const sortedGames = [...snapshot.games].sort((a, b) => a.sortOrder - b.sortOrder);
 
   return (
-    <div
-      className="tv-board-shell"
-      onClick={() => {
-        if (!audioUnlocked) {
-          void unlockAudio().then(() => setAudioUnlocked(true));
-        }
-      }}
-    >
+    <div className="tv-board-shell">
       {/* Single Compact Station Header (Audio Unlock Folded Inline — No Stacked Banner Clutter) */}
       <header className="tv-topbar">
         <div className="tv-title-wrap">
@@ -156,46 +231,27 @@ export const BigScreenView: React.FC<BigScreenViewProps> = ({
             {clockText}
           </span>
 
-          {voiceEnabled && !audioUnlocked ? (
-            <button
-              type="button"
-              className="tv-btn"
-              data-unlock-prompt="true"
-              onClick={(e) => {
-                e.stopPropagation();
-                void handleUnlockAudio();
-              }}
-              title="点击激活浏览器到号语音播报与电子提示音"
-            >
-              <Volume2 size={16} />
-              开启语音播报
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="tv-btn"
-              data-active={voiceEnabled}
-              onClick={(e) => {
-                e.stopPropagation();
-                const next = !voiceEnabled;
-                setVoiceEnabled(next);
-                if (next) {
-                  void unlockAudio().then(() => setAudioUnlocked(true));
-                }
-              }}
-            >
-              {voiceEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
-              {voiceEnabled ? '语音播报已开' : '已静音'}
-            </button>
-          )}
+          <button
+            type="button"
+            className="tv-btn"
+            data-active={isVoiceActive}
+            data-unlock-prompt={!isVoiceActive}
+            aria-pressed={isVoiceActive}
+            aria-describedby="tv-audio-status"
+            disabled={audioBusy}
+            onClick={handleToggleVoice}
+            title={isVoiceActive ? '点击关闭自动语音播报' : '播放中文语音测试，成功后开启自动播报'}
+          >
+            {isVoiceActive ? <Volume2 size={16} /> : <VolumeX size={16} />}
+            {audioBusy ? '语音处理中…' : isVoiceActive ? '语音播报已开' : '开启语音播报'}
+          </button>
 
           <button
             type="button"
             className="tv-btn"
-            onClick={(e) => {
-              e.stopPropagation();
-              void handleUnlockAudio();
-            }}
+            disabled={audioBusy}
+            aria-describedby="tv-audio-status"
+            onClick={handleTestAudio}
           >
             <BellRing size={15} />
             测试叫号
@@ -237,15 +293,19 @@ export const BigScreenView: React.FC<BigScreenViewProps> = ({
             返回排卡页
           </button>
         </div>
+        <p id="tv-audio-status" className="tv-audio-status" data-tone={audioFeedback.tone} role="status" aria-live="polite">
+          {audioFeedback.text}
+        </p>
       </header>
 
       {latestAnnouncement && (
-        <div className="tv-callout-ribbon" role="status" aria-live="assertive">
+        <div className="tv-callout-ribbon" data-phase={latestAnnouncement.phase ?? 'playing'} role="status" aria-live="assertive">
           <div className="tv-callout-main">
             <BellRing size={24} strokeWidth={2.3} />
             <span>
-              请 {latestAnnouncement.players.join(' & ')} 前往「{latestAnnouncement.gameName} ·{' '}
-              {latestAnnouncement.cabinetLabel}」上机游玩！
+              {latestAnnouncement.phase === 'calling'
+                ? `NEXT · 待确认：请 ${latestAnnouncement.players.join(' & ')} 前往「${latestAnnouncement.gameName} · ${latestAnnouncement.cabinetLabel}」，到场后确认上机。`
+                : `${latestAnnouncement.players.join(' & ')} 已确认在「${latestAnnouncement.gameName} · ${latestAnnouncement.cabinetLabel}」上机游玩。`}
             </span>
             {latestAnnouncement.remark && (
               <span
@@ -277,7 +337,12 @@ export const BigScreenView: React.FC<BigScreenViewProps> = ({
       <main className="tv-board-grid">
         {sortedGames.map((game) => {
           const cabs = getGameCabinets(snapshot, game.id);
-          const queue = getGameQueue(snapshot, game.id);
+          const queue = getAvailableGameQueue(snapshot, game.id);
+          const away = getAwayGameQueue(snapshot, game.id);
+          const awayCount = away.reduce((total, entry) => total + entry.players.length, 0);
+          const firstIdleCabId = cabs.find((cab) => cab.status === 'idle')?.id;
+          const boundEntryIds = new Set(cabs.filter((cab) => cab.status !== 'idle').map((cab) => cab.currentEntryId));
+          const firstUnboundEntryId = queue.find((entry) => !boundEntryIds.has(entry.id))?.id;
           const isMulti = cabs.length > 1;
           const accentStyle = { '--game-accent': game.accentColor } as React.CSSProperties;
 
@@ -318,15 +383,18 @@ export const BigScreenView: React.FC<BigScreenViewProps> = ({
                     color: '#e5e5e7',
                   }}
                 >
-                  {queue.length} 组排队中
+                  {queue.length} 组等待{awayCount > 0 ? ` · ${awayCount} 人暂离` : ''}
                 </span>
               </div>
 
               {/* Un-nested hairline-divided body */}
               <div className={isMulti ? 'tv-multi-body' : undefined}>
                 <div className="tv-cab-columns">
-                  {cabs.map((cab) => (
-                    <div key={cab.id} className="tv-cab-cell">
+                  {cabs.map((cab) => {
+                    const nextEntry = getNextCabinetEntry(snapshot, cab.id);
+                    const previewEntry = cab.status === 'idle' && cab.id === firstIdleCabId ? nextEntry : undefined;
+                    return (
+                    <div key={cab.id} className="tv-cab-cell" data-status={cab.status}>
                       <div className="tv-cab-label-row">
                         <span style={{ fontFamily: 'var(--font-display)', fontSize: '1.05rem', color: '#e5e5e7' }}>
                           {cab.label}
@@ -348,29 +416,18 @@ export const BigScreenView: React.FC<BigScreenViewProps> = ({
                               {formatTvElapsed(cab.startedAt, nowMs)}
                             </span>
                           )}
-                          <span
-                            style={{
-                              padding: '2px 9px',
-                              borderRadius: '999px',
-                              fontSize: '12px',
-                              fontWeight: 700,
-                              background:
-                                cab.status === 'playing'
-                                  ? 'rgba(16, 158, 104, 0.22)'
-                                  : 'rgba(255, 255, 255, 0.08)',
-                              color: cab.status === 'playing' ? '#5ef2b6' : '#a8a8ad',
-                            }}
-                          >
-                            {cab.status === 'playing' ? '游玩中' : '空闲可上机'}
+                          <span className="tv-cab-status" data-status={cab.status}>
+                            {cab.status === 'playing' ? '游玩中' : cab.status === 'calling' ? 'NEXT · 待确认' : '空闲'}
                           </span>
                         </div>
                       </div>
 
-                      {cab.status === 'playing' ? (
+                      {cab.status === 'playing' || cab.status === 'calling' ? (
                         <>
                           <div className="tv-player-big">
-                            {cab.currentPlayers.join(' & ')}
+                            {(cab.currentPlayers.length ? cab.currentPlayers : nextEntry?.players ?? []).join(' & ') || '等待玩家确认'}
                           </div>
+                          {cab.status === 'calling' && <p className="tv-next-hint">请到机台旁确认上机，确认后开始计时。</p>}
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
                             <span
                               style={{
@@ -382,14 +439,14 @@ export const BigScreenView: React.FC<BigScreenViewProps> = ({
                                 fontSize: '13px',
                                 fontWeight: 700,
                                 background:
-                                  cab.currentPlayMode === 'duo'
+                                  cab.currentPlayers.length >= 2
                                     ? 'rgba(232, 77, 107, 0.22)'
                                     : 'rgba(243, 196, 36, 0.18)',
-                                color: cab.currentPlayMode === 'duo' ? '#ff9db0' : '#ffe078',
+                                color: cab.currentPlayers.length >= 2 ? '#ff9db0' : '#ffe078',
                               }}
                             >
-                              {cab.currentPlayMode === 'duo' ? <Users size={13} /> : <User size={13} />}
-                              {cab.currentPlayMode === 'duo' ? '2P 双人' : '1P 单人'}
+                              {cab.currentPlayers.length >= 2 ? <Users size={13} /> : <User size={13} />}
+                              {cab.currentPlayers.length >= 2 ? '2P 双人' : '1P 单人'}
                             </span>
                             {cab.currentRemark && (
                               <span
@@ -418,11 +475,12 @@ export const BigScreenView: React.FC<BigScreenViewProps> = ({
                             padding: '8px 0',
                           }}
                         >
-                          {queue[0] ? `请 ${queue[0].players.join(' & ')} 上机` : '空闲待机'}
+                          {previewEntry ? `下一组准备：${previewEntry.players.join(' & ')}` : '空闲待机'}
                         </div>
                       )}
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 <div className="tv-queue-column">
@@ -442,18 +500,24 @@ export const BigScreenView: React.FC<BigScreenViewProps> = ({
 
                   {queue.length === 0 ? (
                     <div style={{ color: 'var(--tv-ink-muted)', fontSize: '0.95rem', padding: '6px 0' }}>
-                      暂无排队，扫码即可直接排卡
+                      {awayCount > 0 ? '当前玩家全部暂离，手动回来前不叫号' : '暂无排队，扫码即可直接排卡'}
                     </div>
                   ) : (
-                    queue.slice(0, 4).map((entry, idx) => (
-                      <div key={entry.id} className="tv-queue-list-row" data-next={idx === 0}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                    queue.slice(0, 4).map((entry, idx) => {
+                      const callingCab = cabs.find((cab) => cab.status === 'calling' && cab.currentEntryId === entry.id);
+                      const isNext = Boolean(callingCab) || (Boolean(firstIdleCabId) && entry.id === firstUnboundEntryId);
+                      return (
+                      <div key={entry.id} className="tv-queue-list-row" data-next={isNext}>
+                        <div className="tv-queue-person">
                           <span className="tv-queue-pos tabular-nums">
-                            {idx === 0 ? 'NEXT' : `#${String(idx + 1).padStart(2, '0')}`}
+                            {isNext ? 'NEXT' : `#${String(idx + 1).padStart(2, '0')}`}
                           </span>
                           <span className="tv-queue-name">
                             {entry.players.join(' & ')}
                           </span>
+                          {isNext && (
+                            <span className="tv-queue-binding">待确认 · {callingCab?.label ?? cabs.find((cab) => cab.id === firstIdleCabId)?.label}</span>
+                          )}
                           {entry.remark && (
                             <span
                               style={{
@@ -485,11 +549,16 @@ export const BigScreenView: React.FC<BigScreenViewProps> = ({
                             flexShrink: 0,
                           }}
                         >
-                          {entry.playMode === 'duo' ? '2P' : entry.seekingPair ? '缺1人' : '1P'}
+                          {entry.players.length >= 2 ? '2P' : entry.seekingPair ? '缺1人' : '1P'}
                         </span>
                       </div>
-                    ))
+                      );
+                    })
                   )}
+                  {awayCount > 0 && <div className="tv-away-list" aria-label="暂离名单">
+                    <span>{awayCount} 人暂离 · 不叫号 · 保留原顺位</span>
+                    <span>{away.map((entry) => entry.players.join(' & ')).join('、')}</span>
+                  </div>}
                 </div>
               </div>
             </section>

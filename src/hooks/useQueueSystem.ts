@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AnnouncementEvent, ArcadeSnapshot, EnqueueInput, EngineResult, GameUpsertInput, RoomSettings, SupabaseCredentials, SyncStatus } from '../types/queue';
 import { createDemoSnapshot, createId, createInitialSnapshot } from '../lib/defaults';
 import {
-  enqueueEntry, callNextToCabinet, seatSpecificEntryToCabinet, finishCabinet,
+  enqueueEntry, callNextToCabinet, seatSpecificEntryToCabinet, finishCabinet, finishCabinetPlayer, resumeQueueEntry,
   finishAndRequeue as engineFinishAndRequeue, deferQueueEntry, moveQueueEntry,
   removeQueueEntry, leaveDuoPlayer as engineLeaveDuoPlayer, joinSeekingPair as engineJoinSeekingPair,
   convertSoloToSeekingPair as engineConvertSoloToSeekingPair,
@@ -103,6 +103,8 @@ export function useQueueSystem() {
   const generationRef = useRef(0);
   const connectionAttemptRef = useRef(0);
   const operationTailRef = useRef<Promise<unknown>>(Promise.resolve());
+  const actorRef = useRef({ clientToken, nickname: rememberedNickname, isAdmin });
+  actorRef.current = { clientToken, nickname: rememberedNickname, isAdmin };
   const seenAnnouncementsRef = useRef(new Set<string>());
   const toastTimersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   storeRef.current = store;
@@ -277,19 +279,27 @@ export function useQueueSystem() {
   ), [mutate]);
   const seatEntry = useCallback((cabinetId: string, entryId: string) => mutate(
     (current) => invokeEngine(seatSpecificEntryToCabinet, [current, cabinetId, entryId]),
-    { type: 'seatEntry', cabinetId, entryId }, '已安排玩家上机。',
+    { type: 'seatEntry', cabinetId, entryId }, '已确认上机，开始游玩。',
   ), [mutate]);
   const finish = useCallback((cabinetId: string, autoCallNext = true) => mutate(
-    (current) => invokeEngine(finishCabinet, [current, cabinetId, { autoCallNext }]),
+    (current) => invokeEngine(finishCabinet, [current, cabinetId, { autoCallNext, actor: actorRef.current }]),
     { type: 'finish', cabinetId }, '本轮已结束。',
   ), [mutate]);
+  const finishPlayer = useCallback((cabinetId: string, playerIndex: 0 | 1, autoCallNext = true) => mutate(
+    (current) => invokeEngine(finishCabinetPlayer, [current, cabinetId, playerIndex, { autoCallNext, actor: actorRef.current }]),
+    { type: 'finishPlayer', cabinetId }, '已结束该玩家游玩；其他仍在场的玩家不受影响。',
+  ), [mutate]);
   const finishAndRequeue = useCallback((cabinetId: string, autoCallNext = true) => mutate(
-    (current) => invokeEngine(engineFinishAndRequeue, [current, cabinetId, clientToken, { autoCallNext }]),
+    (current) => invokeEngine(engineFinishAndRequeue, [current, cabinetId, clientToken, { autoCallNext, actor: actorRef.current }]),
     { type: 'finishAndRequeue', cabinetId }, '本轮已结束，并已重新排到队尾。',
   ), [clientToken, mutate]);
-  const defer = useCallback((entryId: string) => mutate(
-    (current) => invokeEngine(deferQueueEntry, [current, entryId]),
-    { type: 'defer', entryId }, '已延后排卡。',
+  const defer = useCallback((entryId: string, target: 0 | 1 | 'all' = 'all') => mutate(
+    (current) => invokeEngine(deferQueueEntry, [current, entryId, target]),
+    { type: 'defer', entryId }, '已标记暂离，保留原顺位，回来后再恢复叫号。',
+  ), [mutate]);
+  const resume = useCallback((entryId: string) => mutate(
+    (current) => invokeEngine(resumeQueueEntry, [current, entryId, actorRef.current]),
+    { type: 'resumeEntry', entryId }, '已归队并恢复原顺位，不影响已进入 NEXT 或正在游玩的玩家。',
   ), [mutate]);
   const move = useCallback((entryId: string, direction: 'up' | 'down') => mutate(
     (current) => invokeEngine(moveQueueEntry, [current, entryId, direction]),
@@ -304,11 +314,11 @@ export function useQueueSystem() {
     { type: 'leaveDuoPlayer', entryId }, '已完成单人退排。',
   ), [mutate]);
   const joinSeekingPair = useCallback((entryId: string, partnerName: string) => mutate(
-    (current) => invokeEngine(engineJoinSeekingPair, [current, entryId, partnerName]),
+    (current) => invokeEngine(engineJoinSeekingPair, [current, entryId, partnerName, '', clientToken]),
     { type: 'joinPair', entryId }, '拼机成功！', () => {
       if (partnerName.trim()) setRememberedNickname(partnerName);
     },
-  ), [mutate, setRememberedNickname]);
+  ), [clientToken, mutate, setRememberedNickname]);
   const convertSoloToSeekingPair = useCallback((entryId: string) => mutate(
     (current) => invokeEngine(engineConvertSoloToSeekingPair, [current, entryId]),
     { type: 'convertSoloToSeeking', entryId }, '已转为求拼机。',
@@ -433,10 +443,10 @@ export function useQueueSystem() {
   }, [acceptSnapshot, notify]);
 
   const actions = useMemo(() => ({
-    enqueue, callNext, seatEntry, finish, finishAndRequeue, defer, move, remove, leaveDuoPlayer, joinSeekingPair, convertSoloToSeekingPair, updateEntry,
+    enqueue, callNext, seatEntry, finish, finishPlayer, finishAndRequeue, defer, resume, move, remove, leaveDuoPlayer, joinSeekingPair, convertSoloToSeekingPair, updateEntry,
     clearGame, clearAll, upsertGame, deleteGame, updateSettings, loadDemoData, resetToDefaults,
     connectSupabase, disconnectSupabase, refreshNow,
-  }), [enqueue, callNext, seatEntry, finish, finishAndRequeue, defer, move, remove, leaveDuoPlayer, joinSeekingPair, convertSoloToSeekingPair, updateEntry,
+  }), [enqueue, callNext, seatEntry, finish, finishPlayer, finishAndRequeue, defer, resume, move, remove, leaveDuoPlayer, joinSeekingPair, convertSoloToSeekingPair, updateEntry,
     clearGame, clearAll, upsertGame, deleteGame, updateSettings, loadDemoData, resetToDefaults,
     connectSupabase, disconnectSupabase, refreshNow]);
 

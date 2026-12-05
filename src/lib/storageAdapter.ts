@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createId, createInitialSnapshot } from './defaults';
+import { sanitizeDuplicatePlayers } from './queueEngine';
 import type { AnnouncementEvent, ArcadeSnapshot, QueueEntry, SupabaseCredentials, SyncStatus } from '../types/queue';
 
 export const STORAGE_KEYS = {
@@ -25,15 +26,16 @@ export interface SnapshotView {
   cabinets: Array<{
     id: string; gameId: string; cabinetNumber: number; label: string; status: string;
     currentEntryId: string | null; currentPlayers: string[]; currentPlayMode: string | null;
-    currentRemark: string; startedAt: string | null;
+    currentRemark: string; currentPlayerRemarks?: string[]; currentPlayerClientTokens?: string[]; startedAt: string | null;
   }>;
   queue: Array<{
     id: string; gameId: string; players: string[]; playMode: string; seekingPair?: boolean; remark: string;
-    position: number; deferredCount: number; clientToken: string; createdAt: string;
+    position: number; deferredCount: number; clientToken: string; playerRemarks?: string[]; playerClientTokens?: string[];
+    away?: boolean; keepTogether?: boolean; playerOrderKeys?: string[]; createdAt: string;
   }>;
   announcements: Array<{
     id: string; gameId: string; gameName: string; cabinetLabel: string; players: string[];
-    playMode: string; remark: string; createdAt: string;
+    phase?: 'calling' | 'playing'; playMode: string; remark: string; createdAt: string;
   }>;
   settings: { roomName: string; adminPasscode: string; voiceEnabledByDefault: boolean };
   updatedAt?: string;
@@ -105,7 +107,8 @@ export function describeQueueError(error: unknown): string {
   const message = error instanceof Error ? error.message : typeof object?.message === 'string' ? object.message : '';
   const code = errorCode(error);
   if (code === '40001' || /ARCADE_CONFLICT/.test(message)) return '排队状态刚刚发生变化，请刷新后重试。';
-  if (['42P01', '42883', 'PGRST202', 'PGRST205'].includes(code) || /schema cache|does not exist/i.test(message)) {
+  if (/ARCADE_DUPLICATE_PLAYER/.test(message)) return '同一游戏中该昵称已在排队或正在游玩，不能重复排卡；请刷新后确认。';
+  if (['42P01', '42703', '42883', 'PGRST202', 'PGRST204', 'PGRST205'].includes(code) || /schema cache|does not exist/i.test(message)) {
     return '数据库尚未初始化或版本较旧，请在 Supabase SQL Editor 中执行设置页提供的完整 SQL，然后重试。';
   }
   if (code === '42501' || /permission denied|row.level security/i.test(message)) return '数据库权限不足，请重新执行完整 SQL，检查 RLS 策略。';
@@ -237,9 +240,9 @@ function toRows(snapshot: ArcadeSnapshot, roomId: string): Rows {
   return {
     arcade_rooms: [{ room_id: roomId, room_name: data.settings.roomName, admin_passcode: data.settings.adminPasscode, voice_enabled: data.settings.voiceEnabledByDefault, updated_at: data._roomUpdatedAt ?? data.updatedAt ?? new Date(0).toISOString() }],
     arcade_games: data.games.map((game) => ({ room_id: roomId, id: game.id, name: game.name, short_name: game.shortName, subtitle: game.subtitle ?? '', icon_type: game.iconType ?? 'generic', accent_color: game.accentColor, cabinet_count: game.cabinetCount, supports_duo: game.supportsDuo, require_solo_remark: game.requireSoloRemark, sort_order: game.sortOrder })),
-    arcade_cabinets: data.cabinets.map((cabinet) => ({ room_id: roomId, id: cabinet.id, game_id: cabinet.gameId, cabinet_number: cabinet.cabinetNumber, label: cabinet.label, status: cabinet.status, current_entry_id: cabinet.currentEntryId ?? null, current_players: [...cabinet.currentPlayers], current_play_mode: cabinet.currentPlayMode ?? null, current_remark: cabinet.currentRemark ?? '', started_at: cabinet.startedAt ?? null })),
-    arcade_queue: data.queue.map((entry) => ({ room_id: roomId, id: entry.id, game_id: entry.gameId, players: [...entry.players], play_mode: entry.playMode, seeking_pair: entry.seekingPair === true, remark: entry.remark ?? '', position: entry.position, deferred_count: entry.deferredCount ?? 0, client_token: entry.clientToken ?? '', created_at: entry.createdAt })),
-    arcade_announcements: data.announcements.map((event) => ({ room_id: roomId, id: event.id, game_id: event.gameId, game_name: event.gameName, cabinet_label: event.cabinetLabel, players: [...event.players], play_mode: event.playMode, remark: event.remark ?? '', created_at: event.createdAt })),
+    arcade_cabinets: data.cabinets.map((cabinet) => ({ room_id: roomId, id: cabinet.id, game_id: cabinet.gameId, cabinet_number: cabinet.cabinetNumber, label: cabinet.label, status: cabinet.status, current_entry_id: cabinet.currentEntryId ?? null, current_players: [...cabinet.currentPlayers], current_player_remarks: [...(cabinet.currentPlayerRemarks ?? [])], current_player_client_tokens: [...(cabinet.currentPlayerClientTokens ?? [])], current_play_mode: cabinet.currentPlayMode ?? null, current_remark: cabinet.currentRemark ?? '', started_at: cabinet.startedAt ?? null })),
+    arcade_queue: data.queue.map((entry) => ({ room_id: roomId, id: entry.id, game_id: entry.gameId, players: [...entry.players], player_remarks: [...(entry.playerRemarks ?? [])], player_client_tokens: [...(entry.playerClientTokens ?? [])], away: entry.away === true, keep_together: entry.keepTogether === true, player_order_keys: [...(entry.playerOrderKeys ?? [])], play_mode: entry.playMode, seeking_pair: entry.seekingPair === true, remark: entry.remark ?? '', position: entry.position, deferred_count: entry.deferredCount ?? 0, client_token: entry.clientToken ?? '', created_at: entry.createdAt })),
+    arcade_announcements: data.announcements.map((event) => ({ room_id: roomId, id: event.id, game_id: event.gameId, game_name: event.gameName, cabinet_label: event.cabinetLabel, phase: event.phase ?? 'playing', players: [...event.players], play_mode: event.playMode, remark: event.remark ?? '', created_at: event.createdAt })),
   };
 }
 function text(row: DbRow, key: string, fallback = ''): string { return typeof row[key] === 'string' ? row[key] as string : fallback; }
@@ -253,9 +256,9 @@ function fromRows(rows: Rows): ArcadeSnapshot {
   const roomUpdatedAt = room ? date(room, 'updated_at') ?? new Date(0).toISOString() : new Date(0).toISOString();
   const snapshot: SnapshotView = {
     games: rows.arcade_games.map((row) => ({ id: text(row, 'id'), name: text(row, 'name'), shortName: text(row, 'short_name'), subtitle: text(row, 'subtitle'), iconType: text(row, 'icon_type', 'generic'), accentColor: text(row, 'accent_color', '#0E7AE6'), cabinetCount: number(row, 'cabinet_count', 1), supportsDuo: row.supports_duo === true, requireSoloRemark: row.require_solo_remark === true, sortOrder: number(row, 'sort_order', 1) })).sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id)),
-    cabinets: rows.arcade_cabinets.map((row) => ({ id: text(row, 'id'), gameId: text(row, 'game_id'), cabinetNumber: number(row, 'cabinet_number', 1), label: text(row, 'label'), status: text(row, 'status', 'idle'), currentEntryId: text(row, 'current_entry_id') || null, currentPlayers: names(row, 'current_players'), currentPlayMode: text(row, 'current_play_mode') || null, currentRemark: text(row, 'current_remark'), startedAt: date(row, 'started_at') })).sort((a, b) => a.gameId.localeCompare(b.gameId) || a.cabinetNumber - b.cabinetNumber),
-    queue: rows.arcade_queue.map((row) => ({ id: text(row, 'id'), gameId: text(row, 'game_id'), players: names(row, 'players'), playMode: text(row, 'play_mode', 'solo'), seekingPair: row.seeking_pair === true, remark: text(row, 'remark'), position: number(row, 'position'), deferredCount: number(row, 'deferred_count'), clientToken: text(row, 'client_token'), createdAt: date(row, 'created_at') ?? new Date(0).toISOString() })).sort((a, b) => a.position - b.position || a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id)),
-    announcements: rows.arcade_announcements.map((row) => ({ id: text(row, 'id'), gameId: text(row, 'game_id'), gameName: text(row, 'game_name'), cabinetLabel: text(row, 'cabinet_label'), players: names(row, 'players'), playMode: text(row, 'play_mode', 'solo'), remark: text(row, 'remark'), createdAt: date(row, 'created_at') ?? new Date(0).toISOString() })).sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id)),
+    cabinets: rows.arcade_cabinets.map((row) => ({ id: text(row, 'id'), gameId: text(row, 'game_id'), cabinetNumber: number(row, 'cabinet_number', 1), label: text(row, 'label'), status: text(row, 'status', 'idle'), currentEntryId: text(row, 'current_entry_id') || null, currentPlayers: names(row, 'current_players'), currentPlayerRemarks: names(row, 'current_player_remarks'), currentPlayerClientTokens: names(row, 'current_player_client_tokens'), currentPlayMode: text(row, 'current_play_mode') || null, currentRemark: text(row, 'current_remark'), startedAt: date(row, 'started_at') })).sort((a, b) => a.gameId.localeCompare(b.gameId) || a.cabinetNumber - b.cabinetNumber),
+    queue: rows.arcade_queue.map((row) => ({ id: text(row, 'id'), gameId: text(row, 'game_id'), players: names(row, 'players'), playerRemarks: names(row, 'player_remarks'), playerClientTokens: names(row, 'player_client_tokens'), away: row.away === true, keepTogether: row.keep_together === true, playerOrderKeys: names(row, 'player_order_keys'), playMode: text(row, 'play_mode', 'solo'), seekingPair: row.seeking_pair === true, remark: text(row, 'remark'), position: number(row, 'position'), deferredCount: number(row, 'deferred_count'), clientToken: text(row, 'client_token'), createdAt: date(row, 'created_at') ?? new Date(0).toISOString() })).sort((a, b) => a.position - b.position || a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id)),
+    announcements: rows.arcade_announcements.map((row) => ({ id: text(row, 'id'), gameId: text(row, 'game_id'), gameName: text(row, 'game_name'), cabinetLabel: text(row, 'cabinet_label'), phase: row.phase === 'calling' ? 'calling' as const : 'playing' as const, players: names(row, 'players'), playMode: text(row, 'play_mode', 'solo'), remark: text(row, 'remark'), createdAt: date(row, 'created_at') ?? new Date(0).toISOString() })).sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id)),
     settings: room ? { ...defaults.settings, roomName: text(room, 'room_name', defaults.settings.roomName), adminPasscode: text(room, 'admin_passcode', defaults.settings.adminPasscode), voiceEnabledByDefault: room.voice_enabled === true } : defaults.settings,
     updatedAt: roomUpdatedAt,
     _roomUpdatedAt: roomUpdatedAt,
@@ -263,16 +266,18 @@ function fromRows(rows: Rows): ArcadeSnapshot {
   return { ...base, ...snapshot } as unknown as ArcadeSnapshot;
 }
 function rowKey(table: TableName, row: DbRow): string { return text(row, table === 'arcade_rooms' ? 'room_id' : 'id'); }
-function buildChanges(next: ArcadeSnapshot, previous: ArcadeSnapshot, roomId: string, hint: OperationHint = { type: 'replaceAll' }): Change[] {
+function buildChanges(next: ArcadeSnapshot, previous: ArcadeSnapshot, roomId: string, hint: OperationHint = { type: 'replaceAll' }, rawBefore?: Rows): Change[] {
   const before = toRows(previous, roomId);
   const after = toRows(next, roomId);
   const cabinet = inspectSnapshot(previous).cabinets.find((item) => item.id === hint.cabinetId);
   const queueEntry = inspectSnapshot(previous).queue.find((item) => item.id === hint.entryId);
   const gameId = hint.gameId ?? cabinet?.gameId ?? queueEntry?.gameId;
+  const queueTables: readonly TableName[] = ['arcade_cabinets', 'arcade_queue', 'arcade_announcements'];
   const groups: Record<string, readonly TableName[]> = {
-    enqueue: ['arcade_queue'], removeEntry: ['arcade_queue'], updateEntry: ['arcade_queue'],
-    leaveDuoPlayer: ['arcade_queue'], joinPair: ['arcade_queue'], convertSoloToSeeking: ['arcade_queue'],
-    defer: ['arcade_queue'], move: ['arcade_queue'], clearGame: ['arcade_queue'], clearAll: ['arcade_queue'],
+    enqueue: queueTables, removeEntry: queueTables, updateEntry: queueTables,
+    leaveDuoPlayer: queueTables, joinPair: queueTables, convertSoloToSeeking: queueTables,
+    defer: queueTables, resumeEntry: queueTables, finishPlayer: queueTables,
+    move: queueTables, clearGame: queueTables, clearAll: queueTables,
     callNext: ['arcade_cabinets', 'arcade_queue', 'arcade_announcements'],
     seatEntry: ['arcade_cabinets', 'arcade_queue', 'arcade_announcements'],
     finish: ['arcade_cabinets', 'arcade_queue', 'arcade_announcements'],
@@ -298,18 +303,21 @@ function buildChanges(next: ArcadeSnapshot, previous: ArcadeSnapshot, roomId: st
       }
       if (equal(oldRow, newRow)) continue;
       const operation = !oldRow ? 'insert' : !newRow ? 'delete' : 'update';
-      if (hint.type === 'enqueue' && operation === 'delete') continue;
-      if (hint.type === 'removeEntry' && operation === 'delete' && hint.entryId && id !== hint.entryId) continue;
-      if (hint.type === 'removeEntry' && operation === 'insert') continue;
+      // Personal split/resume/repacking can legitimately insert and delete multiple rows.
+      // Keep the full game-scoped delta; optimistic before-images still prevent stale overwrites.
       if (hint.type !== 'replaceAll' && hint.type !== 'clearAll' && gameId && table !== 'arcade_rooms') {
         const row = newRow ?? oldRow;
         if (!row || (table === 'arcade_games' ? row.id : row.game_id) !== gameId) continue;
       }
-      if (['callNext', 'seatEntry', 'finish', 'finishAndRequeue'].includes(hint.type)) {
-        if (table === 'arcade_cabinets' && hint.cabinetId && id !== hint.cabinetId) continue;
-        if (table === 'arcade_announcements' && operation !== 'insert') continue;
-      }
-      changes.push({ table, operation, before: oldRow, after: newRow });
+      // Calling mirrors on any cabinet in this game can change during FIFO repacking.
+      // Normal queue operations append events; never rewrite or prune prior announcements.
+      if (table === 'arcade_announcements' && !['replaceAll', 'deleteGame'].includes(hint.type) && operation !== 'insert') continue;
+      // Diff normalized transport values, but migrate using the exact fetched before-image.
+      // This avoids rewriting unrelated rows merely for PostgreSQL timestamp formatting.
+      const beforeImage = rawBefore && oldRow
+        ? rawBefore[table].find((row) => rowKey(table, row) === id) ?? oldRow
+        : oldRow;
+      changes.push({ table, operation, before: beforeImage, after: newRow });
     }
   }
   return changes;
@@ -327,7 +335,28 @@ function applyLocalChanges(current: ArcadeSnapshot, changes: Change[]): ArcadeSn
     if (index >= 0) rows[change.table].splice(index, 1);
     if (change.after) rows[change.table].push(change.after);
   }
-  return fromRows(rows);
+  const merged = fromRows(rows);
+  assertUniquePlayers(merged);
+  return merged;
+}
+function assertUniquePlayers(snapshot: ArcadeSnapshot): void {
+  const seenByGame = new Map<string, Set<string>>();
+  const check = (gameId: string, players: readonly string[]) => {
+    let seen = seenByGame.get(gameId);
+    if (!seen) { seen = new Set(); seenByGame.set(gameId, seen); }
+    for (const player of players) {
+      const key = player.trim().normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim();
+      if (seen.has(key)) {
+        throw Object.assign(new Error('ARCADE_DUPLICATE_PLAYER: 同一游戏的玩家昵称不能重复排卡。'), { code: '23505' });
+      }
+      seen.add(key);
+    }
+  };
+  // Calling is a live mirror of its queue entry, not a second player reservation.
+  for (const cabinet of snapshot.cabinets) {
+    if (cabinet.status === 'playing') check(cabinet.gameId, cabinet.currentPlayers);
+  }
+  for (const entry of snapshot.queue) check(entry.gameId, entry.players);
 }
 function validSnapshot(value: unknown): value is ArcadeSnapshot {
   const candidate = record(value);
@@ -342,7 +371,15 @@ function validSnapshot(value: unknown): value is ArcadeSnapshot {
 }
 function readLocal(): ArcadeSnapshot {
   const parsed = parseJson(getStored(STORAGE_KEYS.snapshot));
-  if (validSnapshot(parsed)) return parsed;
+  if (validSnapshot(parsed)) {
+    const clean = sanitizeDuplicatePlayers({
+      ...parsed,
+      announcements: parsed.announcements.map((event) => ({ ...event, phase: event.phase ?? 'playing' })),
+    });
+    // Migrate legacy saves once. Do not sanitize a newly merged write: reject duplicates instead.
+    if (!equal(parsed, clean)) setStored(STORAGE_KEYS.snapshot, JSON.stringify(clean));
+    return clean;
+  }
   const initial = createInitialSnapshot();
   setStored(STORAGE_KEYS.snapshot, JSON.stringify(initial));
   return initial;
@@ -432,7 +469,12 @@ export function createSupabaseQueueStore(creds: SupabaseCredentials): QueueStore
     // Stay below Supabase's usual 1,000-row response cap and never silently truncate a queue.
     const pageSize = 500;
     for (let offset = 0; ; offset += pageSize) {
-      const response = await client.from(table).select('*').eq('room_id', roomId)
+      // Explicit columns diagnose missing upgrades even when the affected table is empty.
+      // [] metadata is intentional legacy fallback, distinct from a player's explicit empty string.
+      const columns = table === 'arcade_announcements' ? '*,phase'
+        : table === 'arcade_queue' ? '*,player_remarks,player_client_tokens,away,keep_together,player_order_keys'
+        : table === 'arcade_cabinets' ? '*,current_player_remarks,current_player_client_tokens' : '*';
+      const response = await client.from(table).select(columns).eq('room_id', roomId)
         .order(table === 'arcade_rooms' ? 'room_id' : 'id').range(offset, offset + pageSize - 1);
       if (response.error) throw response.error;
       const page = response.data as unknown as DbRow[];
@@ -469,6 +511,17 @@ export function createSupabaseQueueStore(creds: SupabaseCredentials): QueueStore
     if (!initialized) {
       if (await seedIfNeeded(rows)) rows = await fetchRows();
       initialized = true;
+    }
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const raw = fromRows(rows);
+      const clean = sanitizeDuplicatePlayers(raw);
+      if (equal(raw, clean)) return raw;
+      const changes = buildChanges(clean, raw, roomId, { type: 'replaceAll' }, rows);
+      const result = await client.rpc('arcade_apply_changes', { p_room_id: roomId, p_changes: changes });
+      if (result.error && (errorCode(result.error) !== '40001' || attempt === 2)) throw result.error;
+      // On a conflict, recompute from fresh before-images; never force an old migration through.
+      // Successful migrations are refetched too, so callers see the persisted server snapshot.
+      rows = await fetchRows();
     }
     return fromRows(rows);
   }

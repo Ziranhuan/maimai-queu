@@ -20,10 +20,12 @@ import {
   finishCabinet,
   getGameCabinets,
   getGameQueue,
+  getNextCabinetEntry,
   joinSeekingPair,
   leaveDuoPlayer,
   moveQueueEntry,
   removeQueueEntry,
+  resumeQueueEntry,
   seatSpecificEntryToCabinet,
   updateQueueEntry,
   updateSettings,
@@ -87,7 +89,7 @@ function queued(count = 3, gameId = MAIMAI): ArcadeSnapshot {
 
 function playing(waiting = 0, input: EnqueueInput = DUO): ArcadeSnapshot {
   let snapshot = success(enqueueEntry(createInitialSnapshot(), MAIMAI, input, 'original-owner')).snapshot;
-  snapshot = success(callNextToCabinet(snapshot, CABINET_1)).snapshot;
+  snapshot = success(seatSpecificEntryToCabinet(snapshot, CABINET_1, snapshot.queue[0].id)).snapshot;
   for (let index = 0; index < waiting; index += 1) {
     snapshot = success(enqueueEntry(snapshot, MAIMAI, {
       ...SOLO,
@@ -309,24 +311,28 @@ describe('seating and announcements', () => {
     const second = success(callNextToCabinet(first.snapshot, CABINET_1));
     expect(cabinet(second.snapshot, CABINET_2).currentEntryId).toBe(entries[0].id);
     expect(cabinet(second.snapshot).currentEntryId).toBe(entries[1].id);
-    expect(getGameQueue(second.snapshot, MAIMAI)).toMatchObject([{ id: entries[2].id, position: 1 }]);
+    expect(getGameQueue(second.snapshot, MAIMAI)).toEqual(entries);
+    expect(getGameCabinets(second.snapshot, MAIMAI).map((item) => item.status)).toEqual(['calling', 'calling']);
+    expect(getGameCabinets(second.snapshot, MAIMAI).every((item) => item.startedAt === null)).toBe(true);
+    expect(getNextCabinetEntry(second.snapshot, CABINET_2)?.id).toBe(entries[0].id);
+    expect(getNextCabinetEntry(second.snapshot, CABINET_1)?.id).toBe(entries[1].id);
     expect(getGameQueue(original, MAIMAI)).toHaveLength(3);
   });
 
-  it('moves duo players and remarks to the cabinet and emits complete announcement metadata', () => {
+  it('binds duo players for confirmation, preserves the queue and emits calling metadata', () => {
     const queuedResult = success(enqueueEntry(createInitialSnapshot(), MAIMAI, { ...DUO, remark: '练新曲' }, 'owner'));
     const result = success(callNextToCabinet(queuedResult.snapshot, CABINET_1));
     expect(cabinet(result.snapshot)).toMatchObject({
-      status: 'playing', currentEntryId: queuedResult.entry!.id,
-      currentPlayers: ['小熊', '阿橙'], currentPlayMode: 'duo', currentRemark: '练新曲',
+      status: 'calling', currentEntryId: queuedResult.entry!.id,
+      currentPlayers: ['小熊', '阿橙'], currentPlayMode: 'duo', currentRemark: '练新曲', startedAt: null,
     });
     expect(result.announcement).toMatchObject({
-      gameId: MAIMAI, gameName: '舞萌 maimai DX', cabinetLabel: '1号机',
+      gameId: MAIMAI, gameName: '舞萌 maimai DX', cabinetLabel: '1号机', phase: 'calling',
       players: ['小熊', '阿橙'], playMode: 'duo', remark: '练新曲',
     });
-    expect(cabinet(result.snapshot).startedAt).toBe(result.announcement!.createdAt);
+    expect(cabinet(result.snapshot).startedAt).toBeNull();
     expect(result.snapshot.announcements.at(-1)).toEqual(result.announcement);
-    expect(result.snapshot.queue).toEqual([]);
+    expect(result.snapshot.queue).toEqual(queuedResult.snapshot.queue);
     expect(cabinet(result.snapshot).currentPlayers).not.toBe(result.announcement!.players);
     expect(cabinet(result.snapshot).currentPlayers).not.toBe(result.entry!.players);
   });
@@ -350,7 +356,10 @@ describe('seating and announcements', () => {
     expectError(seatSpecificEntryToCabinet(snapshot, 'missing', entry.id), '机位不存在');
     expectError(seatSpecificEntryToCabinet(snapshot, CABINET_1, 'missing'), '排队记录不存在');
     expectError(seatSpecificEntryToCabinet(snapshot, CHUNI_CABINET, entry.id), '不一致');
-    const occupied = success(callNextToCabinet(snapshot, CABINET_1)).snapshot;
+    const calling = success(callNextToCabinet(snapshot, CABINET_1)).snapshot;
+    expectError(callNextToCabinet(calling, CABINET_1), '已在呼叫');
+    expectError(seatSpecificEntryToCabinet(calling, CABINET_1, calling.queue[1].id), '等待另一组');
+    const occupied = success(seatSpecificEntryToCabinet(calling, CABINET_1, entry.id)).snapshot;
     expectError(callNextToCabinet(occupied, CABINET_1), '正在游玩');
     expectError(seatSpecificEntryToCabinet(occupied, CABINET_1, occupied.queue[0].id), '正在游玩');
   });
@@ -364,7 +373,7 @@ describe('seating and announcements', () => {
     const announcedIds: string[] = [];
     for (let index = 0; index < 15; index += 1) {
       snapshot = success(enqueueEntry(snapshot, MAIMAI, { ...SOLO, player1: `玩家${index}` }, 'owner')).snapshot;
-      const result = success(callNextToCabinet(snapshot, CABINET_1));
+      const result = success(seatSpecificEntryToCabinet(snapshot, CABINET_1, snapshot.queue[0].id));
       announcedIds.push(result.announcement!.id);
       snapshot = success(finishCabinet(result.snapshot, CABINET_1, { autoCallNext: false })).snapshot;
     }
@@ -392,7 +401,9 @@ describe('finishCabinet', () => {
     const result = success(finishCabinet(snapshot, CABINET_1));
     expect(cabinet(result.snapshot).currentEntryId).toBe(head.id);
     expect(result.announcement?.players).toEqual(head.players);
-    expect(getGameQueue(result.snapshot, MAIMAI)).toHaveLength(1);
+    expect(getGameQueue(result.snapshot, MAIMAI)).toHaveLength(2);
+    expect(cabinet(result.snapshot)).toMatchObject({ status: 'calling', startedAt: null });
+    expect(result.announcement?.phase).toBe('calling');
   });
 
   it('honors autoCallNext false', () => {
@@ -429,27 +440,28 @@ describe('finishAndRequeue fairness regression', () => {
     expect(result.snapshot.announcements).toEqual(snapshot.announcements);
   });
 
-  it('seats an already-waiting head and appends finishers behind every remaining group', () => {
+  it('calls an already-waiting head and appends finishers behind every waiting group', () => {
     const snapshot = playing(3);
     const waiting = getGameQueue(snapshot, MAIMAI);
     const result = success(finishAndRequeue(snapshot, CABINET_1, 'finisher'));
-    expect(cabinet(result.snapshot).currentEntryId).toBe(waiting[0].id);
+    expect(cabinet(result.snapshot)).toMatchObject({ currentEntryId: waiting[0].id, status: 'calling', startedAt: null });
     expect(result.announcement?.players).toEqual(waiting[0].players);
+    expect(result.announcement?.phase).toBe('calling');
     expect(getGameQueue(result.snapshot, MAIMAI).map((entry) => entry.id)).toEqual([
-      waiting[1].id, waiting[2].id, result.entry!.id,
+      ...waiting.map((entry) => entry.id), result.entry!.id,
     ]);
-    expect(getGameQueue(result.snapshot, MAIMAI).map((entry) => entry.position)).toEqual([1, 2, 3]);
-    expect(result.entry!.position).toBe(3);
+    expect(getGameQueue(result.snapshot, MAIMAI).map((entry) => entry.position)).toEqual([1, 2, 3, 4]);
+    expect(result.entry!.position).toBe(4);
     expect(result.snapshot.queue.filter((entry) => entry.id === result.entry!.id)).toHaveLength(1);
   });
 
-  it('with exactly one other group, seats that group and leaves finisher waiting at #1', () => {
+  it('with exactly one other group, calls that group and leaves finisher waiting at #2', () => {
     const snapshot = playing(1, SOLO);
     const head = snapshot.queue[0];
     const result = success(finishAndRequeue(snapshot, CABINET_1, 'solo-owner', { autoCallNext: true }));
-    expect(cabinet(result.snapshot).currentEntryId).toBe(head.id);
-    expect(result.entry).toMatchObject({ players: ['小雨'], playMode: 'solo', remark: '单刷录手元', position: 1 });
-    expect(result.snapshot.queue).toEqual([result.entry]);
+    expect(cabinet(result.snapshot)).toMatchObject({ currentEntryId: head.id, status: 'calling', startedAt: null });
+    expect(result.entry).toMatchObject({ players: ['小雨'], playMode: 'solo', remark: '单刷录手元', position: 2 });
+    expect(result.snapshot.queue).toEqual([head, result.entry]);
   });
 
   it('appends to the tail but leaves the cabinet idle when automatic calling is disabled', () => {
@@ -491,23 +503,28 @@ describe('finishAndRequeue fairness regression', () => {
 });
 
 describe('queue management', () => {
-  it('defers by one group rather than moving directly to the tail and increments only its counter', () => {
+  it('marks the player away without changing original order and repeated away is idempotent', () => {
     const snapshot = queued(4);
     const queue = getGameQueue(snapshot, MAIMAI);
     const first = success(deferQueueEntry(snapshot, queue[0].id));
     expect(getGameQueue(first.snapshot, MAIMAI).map((entry) => entry.id)).toEqual([
-      queue[1].id, queue[0].id, queue[2].id, queue[3].id,
+      queue[0].id, queue[1].id, queue[2].id, queue[3].id,
     ]);
     expect(first.entry!.deferredCount).toBe(1);
     const second = success(deferQueueEntry(first.snapshot, queue[0].id));
-    expect(second.entry!.deferredCount).toBe(2);
+    expect(second.entry!.deferredCount).toBe(1);
+    expect(second.entry!.away).toBe(true);
+    expect(second.entry!.playerOrderKeys).toEqual(queue[0].playerOrderKeys);
     expect(getGameQueue(second.snapshot, MAIMAI).map((entry) => entry.position)).toEqual([1, 2, 3, 4]);
     expect(second.snapshot.queue.filter((entry) => entry.id !== queue[0].id).every((entry) => entry.deferredCount === 0)).toBe(true);
   });
 
-  it('returns the exact tail defer error without incrementing the counter', () => {
+  it('allows a lone tail waiter to defer without reordering or mutating the input', () => {
     const snapshot = queued(1);
-    expect(deferQueueEntry(snapshot, snapshot.queue[0].id)).toEqual({ ok: false, error: '已在队尾，无需顺延' });
+    const result = success(deferQueueEntry(snapshot, snapshot.queue[0].id));
+    expect(result.entry!.deferredCount).toBe(1);
+    expect(result.entry!.position).toBe(1);
+    expect(result.announcement).toBeUndefined();
     expect(snapshot.queue[0].deferredCount).toBe(0);
   });
 
@@ -555,9 +572,11 @@ describe('queue management', () => {
     let snapshot = queued();
     const entryId = snapshot.queue[0].id;
     snapshot = success(deferQueueEntry(snapshot, entryId)).snapshot;
+    snapshot = success(resumeQueueEntry(snapshot, entryId)).snapshot;
     const original = snapshot.queue.find((entry) => entry.id === entryId)!;
     const result = success(updateQueueEntry(snapshot, entryId, { ...DUO, remark: ' 拼机练习 ' }));
-    expect(result.entry).toEqual({ ...original, players: ['小熊', '阿橙'], playMode: 'duo', remark: '拼机练习' });
+    expect(result.entry).toMatchObject({ ...original, playerOrderKeys: expect.any(Array), players: ['小熊', '阿橙'], playMode: 'duo', remark: '拼机练习',
+      playerRemarks: ['拼机练习', '拼机练习'], playerClientTokens: [original.clientToken, original.clientToken] });
     const solo = success(updateQueueEntry(result.snapshot, entryId, SOLO));
     expect(solo.entry!.players).toEqual(['小雨']);
     expect(solo.entry!.playMode).toBe('solo');
@@ -642,14 +661,16 @@ describe('game configuration', () => {
   });
 
   it('blocks shrinking away a playing higher-numbered cabinet atomically', () => {
-    const snapshot = success(callNextToCabinet(queued(1), CABINET_2)).snapshot;
+    const queuedSnapshot = queued(1);
+    const snapshot = success(seatSpecificEntryToCabinet(queuedSnapshot, CABINET_2, queuedSnapshot.queue[0].id)).snapshot;
     const before = structuredClone(snapshot);
     expectError(upsertGame(snapshot, gameInput(snapshot.games[0], { cabinetCount: 1 })), '2号机当前正在游玩');
     expect(snapshot).toEqual(before);
   });
 
   it('permits shrinking only after the higher cabinet has finished', () => {
-    const active = success(callNextToCabinet(queued(1), CABINET_2)).snapshot;
+    const queuedSnapshot = queued(1);
+    const active = success(seatSpecificEntryToCabinet(queuedSnapshot, CABINET_2, queuedSnapshot.queue[0].id)).snapshot;
     const finished = success(finishCabinet(active, CABINET_2, { autoCallNext: false })).snapshot;
     const next = success(upsertGame(finished, gameInput(finished.games[0], { cabinetCount: 1 }))).snapshot;
     expect(getGameCabinets(next, MAIMAI)).toHaveLength(1);
@@ -881,7 +902,7 @@ describe('2P duo single-player leave and automatic cascading split re-pairing', 
     expect(q[2].players).toEqual(['咪咪', '可可']);
   });
 
-  it('auto-repacks when a 2P duo enqueues or finishes-and-requeues behind an earlier seekingPair waiter', () => {
+  it('auto-repacks new duos but keeps a finishing duo together behind an earlier seeker', () => {
     // Case 1: 2P enqueue behind an existing seekingPair waiter
     let snapshot = createInitialSnapshot();
     snapshot = success(enqueueEntry(snapshot, MAIMAI, { playMode: 'solo', player1: '小雨', remark: '单刷' }, 'c1')).snapshot;
@@ -899,7 +920,7 @@ describe('2P duo single-player leave and automatic cascading split re-pairing', 
     // Case 2: finishing 2P duo hits finishAndRequeue while a seekingPair waiter remains in queue
     let snap2 = createInitialSnapshot();
     snap2 = success(enqueueEntry(snap2, MAIMAI, { playMode: 'duo', player1: '小熊', player2: '阿橙', remark: '' }, 'c1')).snapshot;
-    snap2 = success(callNextToCabinet(snap2, CABINET_1)).snapshot;
+    snap2 = success(seatSpecificEntryToCabinet(snap2, CABINET_1, snap2.queue[0].id)).snapshot;
     snap2 = success(enqueueEntry(snap2, MAIMAI, { playMode: 'duo', player1: '奶茶', player2: '咕咕', remark: '' }, 'c2')).snapshot;
     snap2 = success(enqueueEntry(snap2, MAIMAI, { playMode: 'solo', player1: '小雨', remark: '单刷' }, 'c3')).snapshot;
     snap2 = success(enqueueEntry(snap2, MAIMAI, { playMode: 'solo', seekingPair: true, player1: '团子', remark: '' }, 'c4')).snapshot;
@@ -908,12 +929,14 @@ describe('2P duo single-player leave and automatic cascading split re-pairing', 
     const afterRequeue = success(finishAndRequeue(snap2, CABINET_1, 'c1', { autoCallNext: true }));
     expect(getGameCabinets(afterRequeue.snapshot, MAIMAI)[0].currentPlayers).toEqual(['奶茶', '咕咕']);
     q = getGameQueue(afterRequeue.snapshot, MAIMAI);
-    expect(q).toHaveLength(3);
-    expect(q[0].players).toEqual(['小雨']);
-    expect(q[0].seekingPair).toBe(false);
-    expect(q[1].players).toEqual(['团子', '小熊']);
-    expect(q[1].playMode).toBe('duo');
-    expect(q[2].players).toEqual(['阿橙']);
+    expect(q).toHaveLength(4);
+    expect(q[0].players).toEqual(['奶茶', '咕咕']);
+    expect(cabinet(afterRequeue.snapshot)).toMatchObject({ status: 'calling', startedAt: null });
+    expect(q[1].players).toEqual(['小雨']);
+    expect(q[1].seekingPair).toBe(false);
+    expect(q[2].players).toEqual(['团子']);
     expect(q[2].seekingPair).toBe(true);
+    expect(q[3].players).toEqual(['小熊', '阿橙']);
+    expect(q[3].keepTogether).toBe(true);
   });
 });
